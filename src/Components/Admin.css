@@ -1,0 +1,106 @@
+.admin-page {
+  min-height: calc(100vh - 120px);
+  padding: 40px 16px;
+}
+
+.admin-login,
+.admin-dashboard {
+  width: min(100%, 1100px);
+  margin: 0 auto;
+  padding: 28px;
+  border: 1px solid #303740;
+  border-radius: 10px;
+  background: #171b20;
+}
+
+.admin-login {
+  max-width: 440px;
+}
+
+.admin-page h1 {
+  margin: 0 0 8px;
+  color: #f4f6f8;
+}
+
+.admin-page p {
+  color: #b7c0ca;
+}
+
+.admin-login form {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.admin-login label {
+  color: #d7dce2;
+  font-weight: 700;
+}
+
+.admin-login input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #48525d;
+  border-radius: 6px;
+  background: #101317;
+  color: #f4f6f8;
+  font: inherit;
+}
+
+.admin-error {
+  color: #ff6b81 !important;
+  font-weight: 700;
+}
+
+.dashboard-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.dashboard-heading p { margin-bottom: 0; }
+
+.logout-button,
+.delete-button {
+  border: 1px solid #687481;
+  border-radius: 6px;
+  background: transparent;
+  color: #f4f6f8;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.logout-button { padding: 10px 16px; }
+.delete-button { padding: 7px 10px; color: #ff9aaa; }
+.logout-button:hover, .delete-button:hover { border-color: #42d9ff; }
+
+.table-wrapper { overflow-x: auto; }
+
+table {
+  width: 100%;
+  min-width: 940px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th, td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #303740;
+  white-space: nowrap;
+}
+
+th { color: #42d9ff; font-size: 0.8rem; text-transform: uppercase; }
+td { color: #d7dce2; font-size: 0.9rem; }
+.empty-state { padding: 30px; text-align: center; }
+
+@media (max-width: 600px) {
+  .admin-page { padding: 24px 12px; }
+  .admin-login, .admin-dashboard { padding: 20px 16px; }
+  .dashboard-heading { align-items: stretch; flex-direction: column; }
+  .logout-button { align-self: flex-start; }
+  .admin-login input, .admin-login .submit-button { font-size: 16px; }
+}

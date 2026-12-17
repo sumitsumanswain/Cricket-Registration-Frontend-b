@@ -1,0 +1,220 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: #101317;
+  color: #f4f6f8;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+ 
+
+.hero {
+  padding: clamp(30px, 10vh, 10px) 16px 40px;
+  text-align: center;
+}
+
+.hero h1 {
+  margin: 0;
+  color: #f4f6f8;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 800;
+}
+
+.enrollment-form {
+  display: grid;
+  gap: 18px;
+  width: min(100%, 480px);
+  min-width: 0;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-field {
+  display: grid;
+  gap: 8px;
+}
+
+.form-field[hidden] {
+  display: none;
+}
+
+.form-field label {
+  color: #d7dce2;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #48525d;
+  border-radius: 6px;
+  background: #171b20;
+  color: #f4f6f8;
+  font: inherit;
+}
+
+.form-field textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.form-field input:focus-visible,
+.form-field select:focus-visible,
+.form-field textarea:focus-visible {
+  border-color: #42d9ff;
+  outline: 2px solid #42d9ff;
+  outline-offset: 2px;
+}
+
+.form-field input[readonly] {
+  color: #b7c0ca;
+  cursor: not-allowed;
+}
+
+.field-help {
+  color: #8f9aa6;
+  font-size: 0.75rem;
+}
+
+.form-field input[type="file"] {
+  padding: 8px;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.submit-button {
+  min-height: 48px;
+  border: 0;
+  border-radius: 6px;
+  background: #42e68a;
+  color: #101317;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.submit-button:hover,
+.submit-button:focus-visible {
+  background: #6df0a6;
+  transform: translateY(-1px);
+}
+
+.submit-button:focus-visible {
+  outline: 2px solid #42d9ff;
+  outline-offset: 3px;
+}
+
+.form-message {
+  min-height: 1.25rem;
+  margin: -6px 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.success-message {
+  color: #42e68a;
+}
+
+.error-message {
+  color: #ff6b81;
+}
+
+.nav-button {
+  padding: 10px 16px;
+  border: 1px solid #687481;
+  border-radius: 6px;
+  color: #f4f6f8;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.nav-button:hover,
+.nav-button:focus-visible {
+  border-color: #42d9ff;
+  background: #242d35;
+}
+
+.nav-button.active {
+  border-color: #ffd43b;
+  background: linear-gradient(135deg, #ffd43b, #ffb703);
+  color: #171b20;
+  box-shadow: 0 0 14px rgba(255, 212, 59, 0.35);
+}
+
+.nav-button.active:hover,
+.nav-button.active:focus-visible {
+  border-color: #ffe680;
+  background: linear-gradient(135deg, #ffe680, #ffc107);
+}
+
+.nav-button:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid #42d9ff;
+  outline-offset: 4px;
+}
+
+@keyframes rgb-shift {
+  to {
+    background-position: 300% 50%;
+  }
+}
+
+@media (max-width: 600px) {
+   
+
+  .hero h1 {
+    font-size: clamp(1.6rem, 8vw, 2.2rem);
+  }
+
+  .enrollment-form {
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea,
+  .submit-button {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo {
+    animation: none;
+  }
+}
+.registration-confirmation {
+  max-width: 720px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid #b7dfc5;
+  border-radius: 12px;
+  background: #f2fff6;
+}
+
