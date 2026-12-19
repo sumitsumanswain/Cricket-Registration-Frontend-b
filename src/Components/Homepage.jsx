@@ -2,8 +2,50 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import "./Homepage.css";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/+$/, "");
 const RAZORPAY_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
+const api = axios.create({ baseURL: API_BASE_URL, timeout: 20000 });
+let razorpayLoader;
+
+const loadRazorpay = () => {
+  if (window.Razorpay) return Promise.resolve();
+  if (razorpayLoader) return razorpayLoader;
+
+  razorpayLoader = new Promise((resolve, reject) => {
+    const existingScript = document.querySelector(`script[src="${RAZORPAY_SCRIPT}"]`);
+    const script = existingScript || document.createElement("script");
+    const handleLoad = () => resolve();
+    const handleError = () => reject(new Error("Unable to load secure payment checkout."));
+    script.addEventListener("load", handleLoad, { once: true });
+    script.addEventListener("error", handleError, { once: true });
+    if (!existingScript) {
+      script.src = RAZORPAY_SCRIPT;
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }).catch((error) => {
+    razorpayLoader = undefined;
+    throw error;
+  });
+
+  return razorpayLoader;
+};
+
+const getRequestErrorMessage = (error) => {
+  if (error.response?.data?.error) return error.response.data.error;
+  if (error.code === "ECONNABORTED") return "The backend request timed out. Please try again.";
+  if (!error.response) return "The backend is unavailable. Confirm it is running on port 3001.";
+  return "Unable to submit registration. Please try again.";
+};
+
+const validatePaymentOrder = (order) => {
+  if (!order?.keyId || !order.orderId || !order.registrationId) {
+    throw new Error("The payment order response is incomplete. Please try again.");
+  }
+  if (order.amount !== 10000 || order.currency !== "INR") {
+    throw new Error("The payment amount or currency is invalid. Please try again.");
+  }
+};
 
 const readPhoto = (photo) =>
   new Promise((resolve, reject) => {
@@ -23,12 +65,9 @@ function HomePage() {
   const [formMessage, setFormMessage] = useState({ text: "", type: "" });
   const [confirmation, setConfirmation] = useState(null);
   useEffect(() => {
-    if (document.querySelector(`script[src="${RAZORPAY_SCRIPT}"]`)) return;
-    const script = document.createElement("script");
-    script.src = RAZORPAY_SCRIPT;
-    script.async = true;
-    script.onerror = () => setFormMessage({ text: "Unable to load secure payment checkout.", type: "error-message" });
-    document.body.appendChild(script);
+    loadRazorpay().catch((error) => {
+      setFormMessage({ text: error.message, type: "error-message" });
+    });
   }, []);
   useEffect(() => {
     const dateOfBirthInput = document.querySelector("#date-of-birth");
@@ -131,6 +170,7 @@ function HomePage() {
 
   const submitRegistration = async (event) => {
     event.preventDefault();
+    if (submitting) return;
     const enrollmentForm = event.currentTarget;
     if (!enrollmentForm.checkValidity()) { enrollmentForm.reportValidity(); return; }
     setSubmitting(true); setFormMessage({ text: "", type: "" });
@@ -138,8 +178,9 @@ function HomePage() {
       const formData = Object.fromEntries(new FormData(enrollmentForm));
       const photo = enrollmentForm.querySelector("#passport-photo").files[0];
       formData.passportPhoto = photo ? await readPhoto(photo) : null;
-      const { data: created } = await axios.post(`${API_BASE_URL}/registrations`, formData);
-      const { data: order } = await axios.post(`${API_BASE_URL}/payment/create-order`, { registrationId: created.registration._id });
+      const { data: created } = await api.post("/registrations", formData);
+      const { data: order } = await api.post("/payment/create-order", { registrationId: created.registration._id });
+      validatePaymentOrder(order);
       await openRazorpayCheckout(order, enrollmentForm);
     } catch (error) {
       if (error.message === "Payment cancelled" || error.message === "Payment failed") return;
@@ -149,15 +190,29 @@ function HomePage() {
       }
       const message = error.response?.status === 409
         ? "This mobile number is already registered. Please use a different number."
-        : error.response?.data?.error || "Unable to submit registration. Please try again.";
+        : getRequestErrorMessage(error);
       setFormMessage({ text: message, type: "error-message" });
     }
     finally { setSubmitting(false); }
   };
 
   const openRazorpayCheckout = async (order, enrollmentForm) => {
+    await loadRazorpay();
     if (!window.Razorpay) throw new Error("Payment checkout is unavailable. Please refresh and try again.");
     await new Promise((resolve, reject) => {
+      let settled = false;
+      const rejectPayment = (message, error = new Error(message)) => {
+        if (settled) return;
+        settled = true;
+        setFormMessage({ text: message, type: "error-message" });
+        reject(error);
+      };
+      const resolvePayment = () => {
+        if (settled) return false;
+        settled = true;
+        resolve();
+        return true;
+      };
       const checkout = new window.Razorpay({
         key: order.keyId,
         amount: order.amount,
@@ -169,19 +224,24 @@ function HomePage() {
         theme: { color: "#0f5132" },
         handler: async (response) => {
           try {
-            const { data } = await axios.post(`${API_BASE_URL}/payment/verify`, { registrationId: order.registrationId, ...response });
+            const { data } = await api.post("/payment/verify", { registrationId: order.registrationId, ...response });
+            if (data.registration?.paymentStatus !== "PAID" || data.registration?.registrationStatus !== "CONFIRMED") {
+              throw new Error("Payment verification did not confirm the registration.");
+            }
             setConfirmation(data.registration);
             setFormMessage({ text: "Payment verified successfully.", type: "success-message" });
             enrollmentForm.reset();
-            resolve();
+            resolvePayment();
           } catch (error) {
-            setFormMessage({ text: error.response?.data?.error || "Payment was received but could not be verified. Please contact support.", type: "error-message" });
-            reject(error);
+            rejectPayment(error.response?.data?.error || error.message || "Payment was received but could not be verified. Please contact support.", error);
           }
         },
-        modal: { ondismiss: () => { setFormMessage({ text: "Payment cancelled. Your registration remains pending.", type: "error-message" }); reject(new Error("Payment cancelled")); } },
+        modal: { ondismiss: () => rejectPayment("Payment cancelled. Your registration remains pending.", new Error("Payment cancelled")) },
       });
-      checkout.on("payment.failed", (response) => { setFormMessage({ text: response.error?.description || "Payment failed. Please try again.", type: "error-message" }); reject(new Error("Payment failed")); });
+      checkout.on("payment.failed", (response) => {
+        const description = response.error?.description || response.error?.reason;
+        rejectPayment(description ? `Payment failed: ${description}` : "Payment failed. Your registration remains pending. Please try again.", new Error("Payment failed"));
+      });
       checkout.open();
     });
   };
