@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { api, getApiErrorMessage } from "../api.js";
 import "./Homepage.css";
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/+$/, "");
 const RAZORPAY_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
-const api = axios.create({ baseURL: API_BASE_URL, timeout: 20000 });
 let razorpayLoader;
 
 const loadRazorpay = () => {
@@ -32,6 +30,9 @@ const loadRazorpay = () => {
 };
 
 const getRequestErrorMessage = (error) => {
+  if (error.response?.data?.code || error.response?.data?.message) {
+    return getApiErrorMessage(error, "Unable to submit registration. Please try again.");
+  }
   if (error.response?.data?.error) return error.response.data.error;
   if (error.code === "ECONNABORTED") return "The backend request timed out. Please try again.";
   if (!error.response) return "The backend is unavailable. Confirm it is running on port 3001.";

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getApiErrorMessage } from "../api.js";
 
 function ChangePassword({ api, email, onLogout }) {
   const [form, setForm] = useState({
@@ -24,9 +25,7 @@ function ChangePassword({ api, email, onLogout }) {
       setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
       setTimeout(onLogout, 700);
     } catch (requestError) {
-      setError(
-        requestError.response?.data?.error || "Unable to change password.",
-      );
+      setError(getApiErrorMessage(requestError, "Unable to change password."));
     } finally {
       setLoading(false);
     }

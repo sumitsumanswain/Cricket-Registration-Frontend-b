@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { getApiErrorMessage } from "../api.js";
 import "./admin-dashbord.css";
 
 function AdminDashboard({ api, onLogout }) {
@@ -21,7 +22,7 @@ function AdminDashboard({ api, onLogout }) {
       setPagination(list.data.pagination);
       setStats(summary.data);
     } catch (e) {
-      setError(e.response?.data?.error || "Unable to load dashboard data.");
+      setError(getApiErrorMessage(e, "Unable to load dashboard data."));
     }
   }, [api, page, search]);
   useEffect(() => {

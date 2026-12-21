@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getApiErrorMessage } from "../api.js";
 
 function AdminSetup({ api }) {
   const [form, setForm] = useState({ email: "", password: "", confirmPassword: "", setupKey: "" });
@@ -15,7 +16,7 @@ function AdminSetup({ api }) {
       await api.post("/admin/setup", { email: form.email, password: form.password }, { headers: { "x-admin-setup-key": form.setupKey } });
       setMessage("Admin account created. You can now log in.");
       setForm({ email: "", password: "", confirmPassword: "", setupKey: "" });
-    } catch (requestError) { setError(requestError.response?.data?.error || "Unable to complete setup."); }
+    } catch (requestError) { setError(getApiErrorMessage(requestError, "Unable to complete setup.")); }
     finally { setLoading(false); }
   };
   return <main className="admin-page"><section className="admin-login"><h1>Admin Setup</h1><p>Create the first administrator account. This page requires the server setup key.</p><form onSubmit={submit}>

@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdminDashboard from "./admin-dasbord.jsx";
 import ChangePassword from "./ChangePassword.jsx";
 import AdminSetup from "./AdminSetup.jsx";
+import { api, getApiErrorMessage } from "../api.js";
 import "./Admin.css";
-
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api").replace(/\/$/, "");
-export const api = axios.create({ baseURL: API_BASE_URL, withCredentials: true });
 
 function Admin() {
   const location = useLocation(); const navigate = useNavigate();
@@ -16,7 +13,7 @@ function Admin() {
   const [error, setError] = useState(""); const [loading, setLoading] = useState(true);
 
   useEffect(() => { api.get("/admin/session").then(({ data }) => { setAuthenticated(Boolean(data.authenticated)); setAdminEmail(data.admin?.email || ""); if (data.authenticated && location.pathname === "/admin") navigate("/admin/dashboard", { replace: true }); }).catch(() => setAuthenticated(false)).finally(() => setLoading(false)); }, [location.pathname, navigate]);
-  const login = async (event) => { event.preventDefault(); setError(""); setLoading(true); try { await api.post("/admin/login", { password }); setAuthenticated(true); setPassword(""); navigate("/admin/dashboard", { replace: true }); } catch (requestError) { setError(requestError.response?.data?.error || "Unable to log in."); } finally { setLoading(false); } };
+  const login = async (event) => { event.preventDefault(); setError(""); setLoading(true); try { await api.post("/admin/login", { password }); setAuthenticated(true); setPassword(""); navigate("/admin/dashboard", { replace: true }); } catch (requestError) { setError(getApiErrorMessage(requestError, "Unable to log in.")); } finally { setLoading(false); } };
   const logout = async () => { await api.post("/admin/logout"); setAuthenticated(false); navigate("/admin", { replace: true }); };
   if (location.pathname === "/admin/setup") return <AdminSetup api={api} />;
   if (loading) return <main className="admin-page"><p>Loading admin access…</p></main>;
