@@ -1,13 +1,15 @@
 import axios from "axios";
 
 // Keep local development compatible with the Vite /api proxy while requiring
-// an explicit Render URL for production deployments.
+// an explicit Vercel backend origin for production deployments.
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
 if (import.meta.env.PROD && !configuredApiUrl) {
   throw new Error("VITE_API_URL must be configured for the production frontend.");
 }
 
-export const API_BASE_URL = (configuredApiUrl || "/api").replace(/\/+$/, "");
+export const API_BASE_URL = (configuredApiUrl || "")
+  .replace(/\/+$/, "")
+  .replace(/\/api$/, "");
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

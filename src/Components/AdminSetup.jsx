@@ -13,7 +13,7 @@ function AdminSetup({ api }) {
     if (form.password !== form.confirmPassword) return setError("Passwords do not match.");
     setLoading(true);
     try {
-      await api.post("/admin/setup", { email: form.email, password: form.password }, { headers: { "x-admin-setup-key": form.setupKey } });
+      await api.post("/api/admin/setup", { email: form.email, password: form.password }, { headers: { "x-admin-setup-key": form.setupKey } });
       setMessage("Admin account created. You can now log in.");
       setForm({ email: "", password: "", confirmPassword: "", setupKey: "" });
     } catch (requestError) { setError(getApiErrorMessage(requestError, "Unable to complete setup.")); }

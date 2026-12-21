@@ -20,7 +20,7 @@ function ChangePassword({ api, email, onLogout }) {
       return setError("New passwords do not match.");
     setLoading(true);
     try {
-      await api.post("/admin/change-password", form);
+      await api.post("/api/admin/change-password", form);
       setMessage("Password changed. Please log in again.");
       setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
       setTimeout(onLogout, 700);

@@ -13,10 +13,10 @@ function AdminDashboard({ api, onLogout }) {
   const load = useCallback(async () => {
     try {
       const [list, summary] = await Promise.all([
-        api.get("/admin/registrations", {
+        api.get("/api/admin/registrations", {
           params: { page, limit: 10, search },
         }),
-        api.get("/admin/dashboard/stats"),
+        api.get("/api/admin/dashboard/stats"),
       ]);
       setRecords(list.data.registrations);
       setPagination(list.data.pagination);
@@ -31,7 +31,7 @@ function AdminDashboard({ api, onLogout }) {
   }, [load]);
   const remove = async (id) => {
     if (!window.confirm("Delete this registration record permanently?")) return;
-    await api.delete(`/admin/registrations/${id}`);
+    await api.delete(`/api/admin/registrations/${id}`);
     if (selected?._id === id) setSelected(null);
     load();
   };

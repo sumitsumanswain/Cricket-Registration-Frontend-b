@@ -179,8 +179,8 @@ function HomePage() {
       const formData = Object.fromEntries(new FormData(enrollmentForm));
       const photo = enrollmentForm.querySelector("#passport-photo").files[0];
       formData.passportPhoto = photo ? await readPhoto(photo) : null;
-      const { data: created } = await api.post("/registrations", formData);
-      const { data: order } = await api.post("/payment/create-order", { registrationId: created.registration._id });
+      const { data: created } = await api.post("/api/registrations", formData);
+      const { data: order } = await api.post("/api/payment/create-order", { registrationId: created.registration._id });
       validatePaymentOrder(order);
       await openRazorpayCheckout(order, enrollmentForm);
     } catch (error) {
@@ -225,7 +225,7 @@ function HomePage() {
         theme: { color: "#0f5132" },
         handler: async (response) => {
           try {
-            const { data } = await api.post("/payment/verify", { registrationId: order.registrationId, ...response });
+            const { data } = await api.post("/api/payment/verify", { registrationId: order.registrationId, ...response });
             if (data.registration?.paymentStatus !== "PAID" || data.registration?.registrationStatus !== "CONFIRMED") {
               throw new Error("Payment verification did not confirm the registration.");
             }
