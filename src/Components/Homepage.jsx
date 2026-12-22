@@ -66,6 +66,7 @@ const readPhoto = (photo) =>
 
 function HomePage() {
   const [submitting, setSubmitting] = useState(false);
+  const [pendingRegistrationId, setPendingRegistrationId] = useState("");
   const [formMessage, setFormMessage] = useState({ text: "", type: "" });
   const [confirmation, setConfirmation] = useState(null);
   useEffect(() => {
@@ -179,13 +180,17 @@ function HomePage() {
     if (!enrollmentForm.checkValidity()) { enrollmentForm.reportValidity(); return; }
     setSubmitting(true); setFormMessage({ text: "", type: "" });
     try {
-      const formData = Object.fromEntries(new FormData(enrollmentForm));
-      const photo = enrollmentForm.querySelector("#passport-photo").files[0];
-      formData.passportPhoto = photo ? await readPhoto(photo) : null;
-      const { data: created } = await api.post("/api/registrations", formData);
-      setFormMessage({ text: "Registration saved. Continue to payment to confirm your enrollment.", type: "success-message" });
-      const registrationId = created.registration?._id;
-      if (!registrationId) throw new Error("The saved registration response is incomplete. Please try again.");
+      let registrationId = pendingRegistrationId;
+      if (!registrationId) {
+        const formData = Object.fromEntries(new FormData(enrollmentForm));
+        const photo = enrollmentForm.querySelector("#passport-photo").files[0];
+        formData.passportPhoto = photo ? await readPhoto(photo) : null;
+        const { data: created } = await api.post("/api/registrations", formData);
+        registrationId = created.registration?._id;
+        if (!registrationId) throw new Error("The saved registration response is incomplete. Please try again.");
+        setPendingRegistrationId(registrationId);
+        setFormMessage({ text: "Registration saved. Continue to payment to confirm your enrollment.", type: "success-message" });
+      }
       const { data: order } = await api.post("/api/payment/create-order", { registrationId });
       validatePaymentOrder(order, registrationId);
       await openRazorpayCheckout(order, enrollmentForm);
@@ -195,8 +200,11 @@ function HomePage() {
         setFormMessage({ text: "Razorpay is not configured. Add the Test Key ID and Secret to Backend-data/.env, then restart the backend.", type: "error-message" });
         return;
       }
-      const message = error.response?.status === 409
-        ? "This mobile number is already registered. Please use a different number."
+      const registrationConflict =
+        error.response?.status === 409 &&
+        error.config?.url?.endsWith("/api/registrations");
+      const message = registrationConflict
+        ? getApiErrorMessage(error, "This mobile number already has a registration.")
         : getRequestErrorMessage(error);
       setFormMessage({ text: message, type: "error-message" });
     }
@@ -237,6 +245,7 @@ function HomePage() {
             }
             setConfirmation(data.registration);
             setFormMessage({ text: "Payment verified successfully.", type: "success-message" });
+            setPendingRegistrationId("");
             enrollmentForm.reset();
             resolvePayment();
           } catch (error) {
