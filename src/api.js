@@ -1,13 +1,10 @@
 import axios from "axios";
 
-// Keep local development compatible with the Vite /api proxy while requiring
-// an explicit Vercel backend origin for production deployments.
+const productionApiUrl = "https://cricket-registration-backend-d.onrender.com";
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
-if (import.meta.env.PROD && !configuredApiUrl) {
-  throw new Error("VITE_API_URL must be configured for the production frontend.");
-}
+const apiUrl = configuredApiUrl || (import.meta.env.PROD ? productionApiUrl : "");
 
-export const API_BASE_URL = (configuredApiUrl || "")
+export const API_BASE_URL = apiUrl
   .replace(/\/+$/, "")
   .replace(/\/api$/, "");
 

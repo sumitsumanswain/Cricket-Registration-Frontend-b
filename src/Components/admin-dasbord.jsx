@@ -10,7 +10,10 @@ function AdminDashboard({ api, onLogout }) {
   const [pagination, setPagination] = useState({ pages: 1 });
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
     try {
       const [list, summary] = await Promise.all([
         api.get("/api/admin/registrations", {
@@ -23,6 +26,8 @@ function AdminDashboard({ api, onLogout }) {
       setStats(summary.data);
     } catch (e) {
       setError(getApiErrorMessage(e, "Unable to load dashboard data."));
+    } finally {
+      setLoading(false);
     }
   }, [api, page, search]);
   useEffect(() => {
@@ -31,9 +36,13 @@ function AdminDashboard({ api, onLogout }) {
   }, [load]);
   const remove = async (id) => {
     if (!window.confirm("Delete this registration record permanently?")) return;
-    await api.delete(`/api/admin/registrations/${id}`);
-    if (selected?._id === id) setSelected(null);
-    load();
+    try {
+      await api.delete(`/api/admin/registrations/${id}`);
+      if (selected?._id === id) setSelected(null);
+      load();
+    } catch (e) {
+      setError(getApiErrorMessage(e, "Unable to delete this registration."));
+    }
   };
   return (
     <main className="admin-dashboard-page">
@@ -77,6 +86,7 @@ function AdminDashboard({ api, onLogout }) {
           </p>
         )}
         <div className="dashboard-table-wrapper">
+          {loading && <p className="dashboard-empty">Loading registrations…</p>}
           <table className="dashboard-table">
             <thead>
               <tr>
@@ -90,7 +100,7 @@ function AdminDashboard({ api, onLogout }) {
               </tr>
             </thead>
             <tbody>
-              {records.length ? (
+              {!loading && records.length ? (
                 records.map((record) => (
                   <tr key={record._id}>
                     <td>
@@ -125,13 +135,13 @@ function AdminDashboard({ api, onLogout }) {
                     </td>
                   </tr>
                 ))
-              ) : (
+              ) : !loading ? (
                 <tr>
                   <td className="dashboard-empty" colSpan="7">
                     No registrations found.
                   </td>
                 </tr>
-              )}
+              ) : null}
             </tbody>
           </table>
         </div>

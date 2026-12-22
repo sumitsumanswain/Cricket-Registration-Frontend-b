@@ -180,6 +180,7 @@ function HomePage() {
       const photo = enrollmentForm.querySelector("#passport-photo").files[0];
       formData.passportPhoto = photo ? await readPhoto(photo) : null;
       const { data: created } = await api.post("/api/registrations", formData);
+      setFormMessage({ text: "Registration saved. Continue to payment to confirm your enrollment.", type: "success-message" });
       const { data: order } = await api.post("/api/payment/create-order", { registrationId: created.registration._id });
       validatePaymentOrder(order);
       await openRazorpayCheckout(order, enrollmentForm);
