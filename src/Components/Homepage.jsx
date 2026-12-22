@@ -39,9 +39,12 @@ const getRequestErrorMessage = (error) => {
   return "Unable to submit registration. Please try again.";
 };
 
-const validatePaymentOrder = (order) => {
+const validatePaymentOrder = (order, expectedRegistrationId) => {
   if (!order?.keyId || !order.orderId || !order.registrationId) {
     throw new Error("The payment order response is incomplete. Please try again.");
+  }
+  if (order.registrationId !== expectedRegistrationId) {
+    throw new Error("The payment order is linked to a different registration.");
   }
   if (order.amount !== 10000 || order.currency !== "INR") {
     throw new Error("The payment amount or currency is invalid. Please try again.");
@@ -181,8 +184,10 @@ function HomePage() {
       formData.passportPhoto = photo ? await readPhoto(photo) : null;
       const { data: created } = await api.post("/api/registrations", formData);
       setFormMessage({ text: "Registration saved. Continue to payment to confirm your enrollment.", type: "success-message" });
-      const { data: order } = await api.post("/api/payment/create-order", { registrationId: created.registration._id });
-      validatePaymentOrder(order);
+      const registrationId = created.registration?._id;
+      if (!registrationId) throw new Error("The saved registration response is incomplete. Please try again.");
+      const { data: order } = await api.post("/api/payment/create-order", { registrationId });
+      validatePaymentOrder(order, registrationId);
       await openRazorpayCheckout(order, enrollmentForm);
     } catch (error) {
       if (error.message === "Payment cancelled" || error.message === "Payment failed") return;
