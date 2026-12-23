@@ -12,6 +12,8 @@ function AdminDashboard({ api, onLogout }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
+    const startedAt = performance.now();
+    console.info(`[AdminDashboard] data load started for page=${page}, search=${JSON.stringify(search)}.`);
     setLoading(true);
     setError("");
     try {
@@ -27,6 +29,7 @@ function AdminDashboard({ api, onLogout }) {
     } catch (e) {
       setError(getApiErrorMessage(e, "Unable to load dashboard data."));
     } finally {
+      console.info(`[AdminDashboard] data load finished in ${Math.round(performance.now() - startedAt)}ms.`);
       setLoading(false);
     }
   }, [api, page, search]);

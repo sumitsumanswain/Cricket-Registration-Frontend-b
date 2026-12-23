@@ -12,7 +12,18 @@ function Admin() {
   const [password, setPassword] = useState(""); const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(""); const [loading, setLoading] = useState(true);
 
-  useEffect(() => { api.get("/api/admin/session").then(({ data }) => { setAuthenticated(Boolean(data.authenticated)); setAdminEmail(data.admin?.email || ""); if (data.authenticated && location.pathname === "/admin") navigate("/admin/dashboard", { replace: true }); }).catch(() => setAuthenticated(false)).finally(() => setLoading(false)); }, [location.pathname, navigate]);
+  useEffect(() => {
+    const startedAt = performance.now();
+    console.info(`[Admin] route ${location.pathname} mounted; checking session.`);
+    api.get("/api/admin/session").then(({ data }) => {
+      setAuthenticated(Boolean(data.authenticated));
+      setAdminEmail(data.admin?.email || "");
+      if (data.authenticated && location.pathname === "/admin") navigate("/admin/dashboard", { replace: true });
+    }).catch(() => setAuthenticated(false)).finally(() => {
+      console.info(`[Admin] session check finished in ${Math.round(performance.now() - startedAt)}ms.`);
+      setLoading(false);
+    });
+  }, [location.pathname, navigate]);
   const login = async (event) => { event.preventDefault(); setError(""); setLoading(true); try { await api.post("/api/admin/login", { password }); setAuthenticated(true); setPassword(""); navigate("/admin/dashboard", { replace: true }); } catch (requestError) { setError(getApiErrorMessage(requestError, "Unable to log in.")); } finally { setLoading(false); } };
   const logout = async () => { await api.post("/api/admin/logout"); setAuthenticated(false); navigate("/admin", { replace: true }); };
   if (location.pathname === "/admin/setup") return <AdminSetup api={api} />;
