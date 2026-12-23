@@ -1,15 +1,33 @@
+import { lazy, Suspense } from 'react';
 import HomePage from './Components/Homepage.jsx';
-import Admin from './Components/Admin.jsx';
 import Header from './Components/Header.jsx';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
 
+const Admin = lazy(() => import('./Components/Admin.jsx'));
+
+function AdminLoadingFallback() {
+  return (
+    <main className="route-loader" role="status" aria-live="polite">
+      <div className="route-loader-spinner" aria-hidden="true" />
+      <p>Loading Admin Panel…</p>
+    </main>
+  );
+}
+
 function App() {
-  return <BrowserRouter><Header /><Routes>
-    <Route path="/" element={<HomePage />} />
-    <Route path="/admin" element={<Admin />} />
-    <Route path="/admin/setup" element={<Admin />} />
-    <Route path="/admin/dashboard" element={<Admin />} />
-  </Routes></BrowserRouter>;
+  return (
+    <BrowserRouter>
+      <Header />
+      <Suspense fallback={<AdminLoadingFallback />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/setup" element={<Admin />} />
+          <Route path="/admin/dashboard" element={<Admin />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
 }
 export default App;
