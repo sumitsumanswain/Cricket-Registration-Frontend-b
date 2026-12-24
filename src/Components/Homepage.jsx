@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, getApiErrorMessage } from "../api.js";
 import "./Homepage.css";
 
@@ -74,6 +74,220 @@ const validateFullName = (value) => {
   return "";
 };
 
+const validateMobileNumber = (value) =>
+  /^\d{10}$/.test(value)
+    ? ""
+    : "Mobile number must be exactly 10 digits.";
+
+const MONTH_NAMES = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+const formatDateForDisplay = (value) => {
+  if (!value) return "";
+  const [year, month, day] = value.split("-").map(Number);
+  return `${String(day).padStart(2, "0")} ${MONTH_NAMES[month - 1]} ${year}`;
+};
+
+const calculateAge = (value) => {
+  if (!value) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const birthDate = new Date(year, month - 1, day);
+  if (
+    birthDate.getFullYear() !== year ||
+    birthDate.getMonth() !== month - 1 ||
+    birthDate.getDate() !== day
+  ) return null;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (birthDate > today) return null;
+
+  let age = today.getFullYear() - year;
+  const birthdayHasNotOccurred =
+    today.getMonth() < birthDate.getMonth() ||
+    (today.getMonth() === birthDate.getMonth() &&
+      today.getDate() < birthDate.getDate());
+
+  return birthdayHasNotOccurred ? age - 1 : age;
+};
+
+const formatAge = (value) => {
+  const age = calculateAge(value);
+  return age === null ? "" : `${age} years`;
+};
+
+function CustomDatePicker({ value, onChange, error }) {
+  const today = new Date();
+  const todayYear = today.getFullYear();
+  const currentYear = value ? Number(value.split("-")[0]) : todayYear;
+  const currentMonth = value ? Number(value.split("-")[1]) - 1 : today.getMonth();
+  const currentDay = value ? Number(value.split("-")[2]) : today.getDate();
+
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedYear, setSelectedYear] = useState(currentYear);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
+  const [selectedDay, setSelectedDay] = useState(currentDay);
+  const pickerRef = useRef(null);
+
+  const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
+  const firstDay = new Date(selectedYear, selectedMonth, 1).getDay();
+  const years = Array.from({ length: todayYear - 1900 + 1 }, (_, index) => todayYear - index);
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event) => {
+      if (pickerRef.current && !pickerRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
+
+  const openCalendar = () => {
+    const nextValue = value || `${todayYear}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    const [year, month, day] = nextValue.split("-").map(Number);
+    setSelectedYear(year);
+    setSelectedMonth(month - 1);
+    setSelectedDay(day);
+    setIsOpen(true);
+  };
+
+  const updateMonth = (month) => {
+    setSelectedMonth(month);
+    const maxDay = new Date(selectedYear, month + 1, 0).getDate();
+    if (selectedDay > maxDay) setSelectedDay(maxDay);
+  };
+
+  const updateYear = (year) => {
+    setSelectedYear(year);
+    const maxDay = new Date(year, selectedMonth + 1, 0).getDate();
+    if (selectedDay > maxDay) setSelectedDay(maxDay);
+  };
+
+  const setDate = () => {
+    const date = new Date(selectedYear, selectedMonth, selectedDay);
+    if (date > today) return;
+    const isoDate = [
+      selectedYear,
+      String(selectedMonth + 1).padStart(2, "0"),
+      String(selectedDay).padStart(2, "0"),
+    ].join("-");
+    onChange(isoDate);
+    setIsOpen(false);
+  };
+
+  const calendarDays = [];
+  for (let index = 0; index < firstDay; index += 1) calendarDays.push(null);
+  for (let day = 1; day <= daysInMonth; day += 1) calendarDays.push(day);
+
+  return (
+    <div className="custom-date-picker" ref={pickerRef}>
+      <div className="date-display-row">
+        <input
+          id="date-of-birth"
+          type="text"
+          value={formatDateForDisplay(value)}
+          placeholder="Select date of birth"
+          autoComplete="bday"
+          readOnly
+          aria-invalid={error ? "true" : "false"}
+          required
+        />
+        {value ? (
+          <button type="button" className="date-edit-button" onClick={openCalendar}>
+            Edit
+          </button>
+        ) : (
+          <button type="button" className="date-calendar-button" onClick={openCalendar} aria-label="Open calendar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 2v3M17 2v3M3.5 9h17M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      {isOpen && (
+        <div className="custom-calendar" role="dialog" aria-label="Choose date of birth">
+          <div className="calendar-heading">
+            <span>{formatDateForDisplay([
+              selectedYear,
+              String(selectedMonth + 1).padStart(2, "0"),
+              String(selectedDay).padStart(2, "0"),
+            ].join("-"))}</span>
+          </div>
+          <div className="calendar-selectors">
+            <label>
+              <span>Date</span>
+              <select value={selectedDay} onChange={(event) => setSelectedDay(Number(event.target.value))}>
+                {Array.from({ length: daysInMonth }, (_, index) => index + 1).map((day) => (
+                  <option key={day} value={day}>{day}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Month</span>
+              <select value={selectedMonth} onChange={(event) => updateMonth(Number(event.target.value))}>
+                {MONTH_NAMES.map((month, index) => (
+                  <option key={month} value={index}>{month}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Year</span>
+              <select value={selectedYear} onChange={(event) => updateYear(Number(event.target.value))}>
+                {years.map((year) => (
+                  <option key={year} value={year}>{year}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="calendar-weekdays" aria-hidden="true">
+            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name) => (
+              <span key={name}>{name}</span>
+            ))}
+          </div>
+          <div className="calendar-grid">
+            {calendarDays.map((day, index) => {
+              if (!day) return <span className="calendar-empty" key={`empty-${index}`} />;
+              const date = new Date(selectedYear, selectedMonth, day);
+              const isFuture = date > today;
+              return (
+                <button
+                  type="button"
+                  key={day}
+                  className={day === selectedDay ? "calendar-day selected" : "calendar-day"}
+                  onClick={() => setSelectedDay(day)}
+                  disabled={isFuture}
+                >
+                  {day}
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" className="calendar-set-button" onClick={setDate}>
+            SET DATE
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function HomePage() {
   const [submitting, setSubmitting] = useState(false);
   const [pendingRegistrationId, setPendingRegistrationId] = useState("");
@@ -81,49 +295,35 @@ function HomePage() {
   const [confirmation, setConfirmation] = useState(null);
   const [fullName, setFullName] = useState("");
   const [fullNameError, setFullNameError] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
+  const [mobileNumberError, setMobileNumberError] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [dateOfBirthError, setDateOfBirthError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  const setSubmissionError = (field, message) => {
+    setFieldErrors({ [field]: message });
+    setFormMessage({ text: message, type: "error-message" });
+  };
+
+  const clearFieldError = (field) => {
+    setFieldErrors((current) => {
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+    setFormMessage((current) =>
+      current.type === "error-message" && fieldErrors[field] === current.text
+        ? { text: "", type: "" }
+        : current,
+    );
+  };
   useEffect(() => {
     loadRazorpay().catch((error) => {
       setFormMessage({ text: error.message, type: "error-message" });
     });
   }, []);
   useEffect(() => {
-    const dateOfBirthInput = document.querySelector("#date-of-birth");
-    const ageInput = document.querySelector("#age");
-
-    if (dateOfBirthInput && ageInput) {
-      const today = new Date();
-      const todayAsInputValue = [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, "0"),
-        String(today.getDate()).padStart(2, "0"),
-      ].join("-");
-
-      dateOfBirthInput.max = todayAsInputValue;
-
-      const updateAge = () => {
-        if (!dateOfBirthInput.value) {
-          ageInput.value = "";
-          return;
-        }
-
-        const birthDate = new Date(`${dateOfBirthInput.value}T00:00:00`);
-        let age = today.getFullYear() - birthDate.getFullYear();
-        const birthdayHasNotOccurred =
-          today.getMonth() < birthDate.getMonth() ||
-          (today.getMonth() === birthDate.getMonth() &&
-            today.getDate() < birthDate.getDate());
-
-        if (birthdayHasNotOccurred) {
-          age -= 1;
-        }
-
-        ageInput.value = age >= 0 ? `${age} years` : "";
-      };
-
-      dateOfBirthInput.addEventListener("input", updateAge);
-      dateOfBirthInput.addEventListener("change", updateAge);
-    }
-
     const playingRoleInput = document.querySelector("#playing-role");
     const battingField = document.querySelector("#batting-field");
     const bowlingField = document.querySelector("#bowling-field");
@@ -174,12 +374,22 @@ function HomePage() {
           passportPhotoInput.setCustomValidity(
             "Please choose a photo smaller than 3 MB.",
           );
+          setFieldErrors({ passportPhoto: "Photo must be 3 MB or smaller." });
           setFormMessage({ text: "Photo must be 3 MB or smaller.", type: "error-message" });
           return;
         }
 
         passportPhotoInput.setCustomValidity("");
-        setFormMessage({ text: "", type: "" });
+        setFieldErrors((current) => {
+          const next = { ...current };
+          delete next.passportPhoto;
+          return next;
+        });
+        setFormMessage((current) =>
+          current.text === "Photo must be 3 MB or smaller."
+            ? { text: "", type: "" }
+            : current,
+        );
       });
 
     }
@@ -191,14 +401,72 @@ function HomePage() {
     const enrollmentForm = event.currentTarget;
     const fullNameInput = enrollmentForm.querySelector("#full-name");
     const nameError = validateFullName(fullNameInput.value);
+    const mobileError = validateMobileNumber(mobileNumber);
     setFullNameError(nameError);
-    fullNameInput.setCustomValidity(nameError);
+    setMobileNumberError(mobileError);
     if (nameError) {
-      fullNameInput.reportValidity();
+      setSubmissionError("fullName", nameError);
       return;
     }
-    if (!enrollmentForm.checkValidity()) { enrollmentForm.reportValidity(); return; }
-    setSubmitting(true); setFormMessage({ text: "", type: "" });
+    if (mobileError) {
+      setSubmissionError("mobileNumber", mobileError);
+      return;
+    }
+    if (!dateOfBirth) {
+      const message = "Please select a date of birth.";
+      setDateOfBirthError(message);
+      setSubmissionError("dateOfBirth", message);
+      return;
+    }
+    const age = calculateAge(dateOfBirth);
+    if (age === null) {
+      const message = "Please enter a valid date of birth.";
+      setDateOfBirthError(message);
+      setSubmissionError("dateOfBirth", message);
+      return;
+    }
+    if (age < 15) {
+      const message = "Invalid! Minimum age must be 15 years.";
+      setDateOfBirthError(message);
+      setSubmissionError("dateOfBirth", message);
+      return;
+    }
+    setDateOfBirthError("");
+
+    const requiredFields = [
+      ["village", "Please select your village."],
+      ["playingRole", "Please select your playing role."],
+      ["jerseySize", "Please select your jersey size."],
+      ["passportPhoto", "Please choose a passport size photo."],
+    ];
+    for (const [name, message] of requiredFields) {
+      const control = enrollmentForm.elements[name];
+      if (!control || !control.value) {
+        setSubmissionError(name, message);
+        return;
+      }
+    }
+
+    const playingRole = enrollmentForm.elements.playingRole.value;
+    if (playingRole === "batting" && !enrollmentForm.elements.battingStyle.value) {
+      setSubmissionError("battingStyle", "Please select your batting style.");
+      return;
+    }
+    if (playingRole === "bowling" && !enrollmentForm.elements.bowlingStyle.value) {
+      setSubmissionError("bowlingStyle", "Please select your bowling style.");
+      return;
+    }
+    if (
+      playingRole === "all-rounder" &&
+      (!enrollmentForm.elements.battingStyle.value || !enrollmentForm.elements.bowlingStyle.value)
+    ) {
+      const message = "Please select your batting and bowling styles.";
+      setSubmissionError("battingStyle", message);
+      return;
+    }
+    setFieldErrors({});
+    setSubmitting(true);
+    setFormMessage({ text: "", type: "" });
     try {
       let registrationId = pendingRegistrationId;
       if (!registrationId) {
@@ -226,7 +494,15 @@ function HomePage() {
       const message = registrationConflict
         ? getApiErrorMessage(error, "This mobile number already has a registration.")
         : getRequestErrorMessage(error);
-      setFormMessage({ text: message, type: "error-message" });
+      const field = registrationConflict
+        ? "mobileNumber"
+        : message.toLowerCase().includes("mobile")
+          ? "mobileNumber"
+          : message.toLowerCase().includes("date of birth")
+            ? "dateOfBirth"
+            : "";
+      if (field) setSubmissionError(field, message);
+      else setFormMessage({ text: message, type: "error-message" });
     }
     finally { setSubmitting(false); }
   };
@@ -264,11 +540,15 @@ function HomePage() {
               throw new Error("Payment verification did not confirm the registration.");
             }
             setConfirmation(data.registration);
-            setFormMessage({ text: "Payment verified successfully.", type: "success-message" });
+            setFormMessage({ text: "Registration successful.", type: "success-message" });
             setPendingRegistrationId("");
             enrollmentForm.reset();
             setFullName("");
             setFullNameError("");
+            setMobileNumber("");
+            setMobileNumberError("");
+            setDateOfBirth("");
+            setDateOfBirthError("");
             resolvePayment();
           } catch (error) {
             rejectPayment(error.response?.data?.error || error.message || "Payment was received but could not be verified. Please contact support.", error);
@@ -298,7 +578,7 @@ function HomePage() {
         </section>}
         <section className="hero" id="home" aria-labelledby="hero-title">
           <h1 id="hero-title">Player Enrollment Form</h1>
-          <form className="enrollment-form" id="enrollment-form" onSubmit={submitRegistration}>
+          <form className="enrollment-form" id="enrollment-form" onSubmit={submitRegistration} noValidate>
             <div className="form-field">
               <label htmlFor="full-name">Full Name</label>
               <input
@@ -312,10 +592,9 @@ function HomePage() {
                 aria-invalid={fullNameError ? "true" : "false"}
                 onChange={(event) => {
                   const value = event.target.value;
-                  const error = validateFullName(value);
                   setFullName(value);
-                  setFullNameError(error);
-                  event.target.setCustomValidity(error);
+                  setFullNameError("");
+                  clearFieldError("fullName");
                 }}
               />
               {fullNameError && (
@@ -332,20 +611,42 @@ function HomePage() {
                 placeholder="Enter your mobile number..."
                 type="tel"
                 autoComplete="tel"
-                inputMode="tel"
+                inputMode="numeric"
+                value={mobileNumber}
+                aria-describedby="mobile-number-error"
+                aria-invalid={mobileNumberError ? "true" : "false"}
+                onChange={(event) => {
+                  const value = event.target.value.replace(/\D/g, "");
+                  setMobileNumber(value);
+                  setMobileNumberError("");
+                  clearFieldError("mobileNumber");
+                }}
                 required
               />
+              {mobileNumberError && (
+                <span id="mobile-number-error" className="field-error" role="alert">
+                  {mobileNumberError}
+                </span>
+              )}
             </div>
             <div className="form-row">
               <div className="form-field">
                 <label htmlFor="date-of-birth">D.O.B</label>
-                <input
-                  id="date-of-birth"
-                  name="dateOfBirth"
-                  type="date"
-                  autoComplete="bday"
-                  required
+                <CustomDatePicker
+                  value={dateOfBirth}
+                  error={fieldErrors.dateOfBirth || dateOfBirthError}
+                  onChange={(value) => {
+                    setDateOfBirth(value);
+                    setDateOfBirthError("");
+                    clearFieldError("dateOfBirth");
+                  }}
                 />
+                <input type="hidden" name="dateOfBirth" value={dateOfBirth} />
+                {dateOfBirthError && (
+                  <span className="field-error" role="alert">
+                    {dateOfBirthError}
+                  </span>
+                )}
               </div>
               <div className="form-field">
                 <label htmlFor="age">Age</label>
@@ -354,6 +655,7 @@ function HomePage() {
                   name="age"
                   type="text"
                   placeholder="Auto calculated"
+                  value={formatAge(dateOfBirth)}
                   readOnly
                   aria-describedby="age-help"
                 />
@@ -369,6 +671,10 @@ function HomePage() {
                 name="village"
                 autoComplete="address-level2"
                 defaultValue=""
+                aria-invalid={fieldErrors.village ? "true" : "false"}
+                onChange={(event) => {
+                  if (event.target.value) clearFieldError("village");
+                }}
                 required
               >
                 <option value="" disabled>
@@ -382,10 +688,22 @@ function HomePage() {
                 <option value="Karikol">Karikol</option>
                 <option value="Haridagahira">Haridagahira</option>
               </select>
+              {fieldErrors.village && (
+                <span className="field-error" role="alert">{fieldErrors.village}</span>
+              )}
             </div>
             <div className="form-field">
               <label htmlFor="playing-role">Playing Role</label>
-              <select id="playing-role" name="playingRole" defaultValue="" required>
+              <select
+                id="playing-role"
+                name="playingRole"
+                defaultValue=""
+                aria-invalid={fieldErrors.playingRole ? "true" : "false"}
+                onChange={(event) => {
+                if (event.target.value) clearFieldError("playingRole");
+                }}
+                required
+              >
                 <option value="" disabled>
                   Select your playing role
                 </option>
@@ -393,10 +711,22 @@ function HomePage() {
                 <option value="bowling">Bowling</option>
                 <option value="all-rounder">All-rounder</option>
               </select>
+              {fieldErrors.playingRole && (
+                <span className="field-error" role="alert">{fieldErrors.playingRole}</span>
+              )}
             </div>
             <div className="form-field">
               <label htmlFor="jersey-size">Jersey Size</label>
-              <select id="jersey-size" name="jerseySize" defaultValue="" required>
+              <select
+                id="jersey-size"
+                name="jerseySize"
+                defaultValue=""
+                aria-invalid={fieldErrors.jerseySize ? "true" : "false"}
+                onChange={(event) => {
+                  if (event.target.value) clearFieldError("jerseySize");
+                }}
+                required
+              >
                 <option value="" disabled>
                   Select your jersey size
                 </option>
@@ -406,26 +736,53 @@ function HomePage() {
                 <option value="xl">XL - (44)</option>
                 <option value="xxl">XXL - (48)</option>
               </select>
+              {fieldErrors.jerseySize && (
+                <span className="field-error" role="alert">{fieldErrors.jerseySize}</span>
+              )}
             </div>
             <div className="form-field" id="batting-field" hidden>
               <label htmlFor="batting-style">Batting</label>
-              <select id="batting-style" name="battingStyle" defaultValue="" disabled>
+              <select
+                id="batting-style"
+                name="battingStyle"
+                defaultValue=""
+                aria-invalid={fieldErrors.battingStyle ? "true" : "false"}
+                onChange={(event) => {
+                  if (event.target.value) clearFieldError("battingStyle");
+                }}
+                disabled
+              >
                 <option value="" disabled>
                   Select batting style
                 </option>
                 <option value="right-hand">Right-hand</option>
                 <option value="left-hand">Left-hand</option>
               </select>
+              {fieldErrors.battingStyle && (
+                <span className="field-error" role="alert">{fieldErrors.battingStyle}</span>
+              )}
             </div>
             <div className="form-field" id="bowling-field" hidden>
               <label htmlFor="bowling-style">Bowling</label>
-              <select id="bowling-style" name="bowlingStyle" defaultValue="" disabled>
+              <select
+                id="bowling-style"
+                name="bowlingStyle"
+                defaultValue=""
+                aria-invalid={fieldErrors.bowlingStyle ? "true" : "false"}
+                onChange={(event) => {
+                  if (event.target.value) clearFieldError("bowlingStyle");
+                }}
+                disabled
+              >
                 <option value="" disabled>
                   Select bowling style
                 </option>
                 <option value="right-hand">Right-hand</option>
                 <option value="left-hand">Left-hand</option>
               </select>
+              {fieldErrors.bowlingStyle && (
+                <span className="field-error" role="alert">{fieldErrors.bowlingStyle}</span>
+              )}
             </div>
             <div className="form-field">
               <label htmlFor="passport-photo">Passport Size Photo</label>
@@ -434,9 +791,13 @@ function HomePage() {
                 name="passportPhoto"
                 type="file"
                 accept="image/*"
+                aria-invalid={fieldErrors.passportPhoto ? "true" : "false"}
                 required
               />
               <span className="field-help">Maximum file size: 3 MB</span>
+              {fieldErrors.passportPhoto && (
+                <span className="field-error" role="alert">{fieldErrors.passportPhoto}</span>
+              )}
             </div>
             <button className="submit-button" type="submit" disabled={submitting}>
               {submitting ? "Submitting…" : "Submit ₹100"}
