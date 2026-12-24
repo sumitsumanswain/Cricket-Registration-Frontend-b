@@ -92,6 +92,12 @@ body {
   font-size: 0.75rem;
 }
 
+.field-error {
+  color: #ff6b81;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .form-field input[type="file"] {
   padding: 8px;
   font-size: 0.9rem;

@@ -64,11 +64,23 @@ const readPhoto = (photo) =>
     reader.readAsDataURL(photo);
   });
 
+const validateFullName = (value) => {
+  const letterCount = [...value].filter((character) =>
+    /\p{L}/u.test(character),
+  ).length;
+
+  if (letterCount < 5) return "Please enter at least 5 letters.";
+  if (letterCount > 15) return "Name cannot contain more than 15 letters.";
+  return "";
+};
+
 function HomePage() {
   const [submitting, setSubmitting] = useState(false);
   const [pendingRegistrationId, setPendingRegistrationId] = useState("");
   const [formMessage, setFormMessage] = useState({ text: "", type: "" });
   const [confirmation, setConfirmation] = useState(null);
+  const [fullName, setFullName] = useState("");
+  const [fullNameError, setFullNameError] = useState("");
   useEffect(() => {
     loadRazorpay().catch((error) => {
       setFormMessage({ text: error.message, type: "error-message" });
@@ -177,6 +189,14 @@ function HomePage() {
     event.preventDefault();
     if (submitting) return;
     const enrollmentForm = event.currentTarget;
+    const fullNameInput = enrollmentForm.querySelector("#full-name");
+    const nameError = validateFullName(fullNameInput.value);
+    setFullNameError(nameError);
+    fullNameInput.setCustomValidity(nameError);
+    if (nameError) {
+      fullNameInput.reportValidity();
+      return;
+    }
     if (!enrollmentForm.checkValidity()) { enrollmentForm.reportValidity(); return; }
     setSubmitting(true); setFormMessage({ text: "", type: "" });
     try {
@@ -247,6 +267,8 @@ function HomePage() {
             setFormMessage({ text: "Payment verified successfully.", type: "success-message" });
             setPendingRegistrationId("");
             enrollmentForm.reset();
+            setFullName("");
+            setFullNameError("");
             resolvePayment();
           } catch (error) {
             rejectPayment(error.response?.data?.error || error.message || "Payment was received but could not be verified. Please contact support.", error);
@@ -285,8 +307,22 @@ function HomePage() {
                 placeholder="Enter your full name..."
                 type="text"
                 autoComplete="name"
-                required
+                value={fullName}
+                aria-describedby="full-name-error"
+                aria-invalid={fullNameError ? "true" : "false"}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  const error = validateFullName(value);
+                  setFullName(value);
+                  setFullNameError(error);
+                  event.target.setCustomValidity(error);
+                }}
               />
+              {fullNameError && (
+                <span id="full-name-error" className="field-error" role="alert">
+                  {fullNameError}
+                </span>
+              )}
             </div>
             <div className="form-field">
               <label htmlFor="mobile-number">Mobile Number</label>
