@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NavLink } from "react-router-dom";
 import Contact from "./Contact.jsx";
 import "./Footer.css";
 
@@ -18,7 +19,7 @@ function Footer() {
           </div>
 
           <nav className="footer-nav" aria-label="Footer navigation">
-            <a href="#enrollment-form">Register</a>
+            <NavLink to="/admin">Player Dashboard</NavLink>
             <button type="button" onClick={() => setIsContactOpen(true)}>
               Contact
             </button>
