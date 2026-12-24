@@ -265,6 +265,65 @@ body {
   line-height: 1.25;
 }
 
+.terms-section {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.terms-disclaimer {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid #48525d;
+  border-radius: 8px;
+  background: #171b20;
+  color: #d7dce2;
+  line-height: 1.55;
+  scrollbar-width: thin;
+  scrollbar-color: #42d9ff #171b20;
+}
+
+.terms-disclaimer h3 {
+  margin: 0 0 10px;
+  color: #ffffff;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.terms-disclaimer p {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+}
+
+.terms-disclaimer p:last-child {
+  margin-bottom: 0;
+}
+
+.terms-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #f4f6f8;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.terms-consent input {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: #42e68a;
+  cursor: pointer;
+}
+
+.terms-consent input[aria-invalid="true"] {
+  outline: 2px solid #ff6b81;
+  outline-offset: 2px;
+}
+
 .submit-button {
   min-height: 48px;
   border: 0;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, getApiErrorMessage } from "../api.js";
+import TermsConsentSection from "./TermsConsentSection.jsx";
 import "./Homepage.css";
 
 const RAZORPAY_SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
@@ -300,6 +301,8 @@ function HomePage() {
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [dateOfBirthError, setDateOfBirthError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState("");
 
   const setSubmissionError = (field, message) => {
     setFieldErrors({ [field]: message });
@@ -464,6 +467,14 @@ function HomePage() {
       setSubmissionError("battingStyle", message);
       return;
     }
+    if (!termsAccepted) {
+      const message = "Please accept the Terms & Conditions before submitting your registration.";
+      setTermsError(message);
+      setFieldErrors({ termsAccepted: message });
+      setFormMessage({ text: "", type: "" });
+      return;
+    }
+    setTermsError("");
     setFieldErrors({});
     setSubmitting(true);
     setFormMessage({ text: "", type: "" });
@@ -471,6 +482,7 @@ function HomePage() {
       let registrationId = pendingRegistrationId;
       if (!registrationId) {
         const formData = Object.fromEntries(new FormData(enrollmentForm));
+        formData.termsAccepted = termsAccepted;
         const photo = enrollmentForm.querySelector("#passport-photo").files[0];
         formData.passportPhoto = photo ? await readPhoto(photo) : null;
         const { data: created } = await api.post("/api/registrations", formData);
@@ -549,6 +561,8 @@ function HomePage() {
             setMobileNumberError("");
             setDateOfBirth("");
             setDateOfBirthError("");
+            setTermsAccepted(false);
+            setTermsError("");
             resolvePayment();
           } catch (error) {
             rejectPayment(error.response?.data?.error || error.message || "Payment was received but could not be verified. Please contact support.", error);
@@ -799,15 +813,26 @@ function HomePage() {
                 <span className="field-error" role="alert">{fieldErrors.passportPhoto}</span>
               )}
             </div>
-            <button className="submit-button" type="submit" disabled={submitting}>
-              {submitting ? "Submitting…" : "Submit ₹100"}
-            </button>
-            <p
-              id="form-message"
-              className="form-message"
-              role="status"
-              aria-live="polite"
-            >{formMessage.text}</p>
+            <TermsConsentSection
+              accepted={termsAccepted}
+              error={termsError}
+              submitting={submitting}
+              onChange={(accepted) => {
+                setTermsAccepted(accepted);
+                if (accepted) {
+                  setTermsError("");
+                  clearFieldError("termsAccepted");
+                }
+              }}
+            />
+            {formMessage.text && (
+              <p
+                id="form-message"
+                className={`form-message ${formMessage.type}`}
+                role="status"
+                aria-live="polite"
+              >{formMessage.text}</p>
+            )}
           </form>
         </section>
       </main>
