@@ -105,7 +105,20 @@ function AdminDashboard({ api, onLogout }) {
             <tbody>
               {!loading && records.length ? (
                 records.map((record) => (
-                  <tr key={record._id}>
+                  <tr
+                    key={record._id}
+                    className="dashboard-player-row"
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View details for ${record.fullName}`}
+                    onClick={() => setSelected(record)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelected(record);
+                      }
+                    }}
+                  >
                     <td>
                       {record.passportPhoto?.dataUrl ? (
                         <img
@@ -124,14 +137,11 @@ function AdminDashboard({ api, onLogout }) {
                     <td>{new Date(record.createdAt).toLocaleDateString()}</td>
                     <td>
                       <button
-                        className="dashboard-view"
-                        onClick={() => setSelected(record)}
-                      >
-                        View
-                      </button>{" "}
-                      <button
                         className="dashboard-delete"
-                        onClick={() => remove(record._id)}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          remove(record._id);
+                        }}
                       >
                         Delete
                       </button>

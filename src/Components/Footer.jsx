@@ -11,7 +11,13 @@ function Footer() {
       <footer className="site-footer">
         <div className="footer-inner">
           <div className="footer-brand">
-            <span className="footer-logo">BPL</span>
+            <img
+              className="footer-logo"
+              src="/bpl-logo.svg"
+              alt="BPL"
+              width="48"
+              height="48"
+            />
             <div>
               <strong>Bentapada Premier League</strong>
               <p>Play with passion. Represent your village.</p>

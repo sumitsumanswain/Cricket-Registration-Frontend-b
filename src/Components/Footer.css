@@ -25,18 +25,11 @@
 }
 
 .footer-logo {
-  display: grid;
   width: 48px;
   height: 48px;
   flex: 0 0 48px;
-  place-items: center;
-  border: 1px solid #42d9ff;
   border-radius: 50%;
-  background: #101317;
-  color: #ffffff;
-  font-size: 1.05rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
+  object-fit: contain;
 }
 
 .footer-brand strong {

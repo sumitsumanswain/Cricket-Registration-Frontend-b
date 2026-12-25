@@ -61,7 +61,9 @@
 .search-icon { margin-right: 8px; color: #42d9ff; font-size: 1.5rem; line-height: 1; }
 .dashboard-search input { width: 100%; border: 0; outline: 0; background: transparent; color: #f4f6f8; font: inherit; }
 .dashboard-tools select, .dashboard-pagination button { min-height: 42px; padding: 8px 12px; border: 1px solid #48525d; border-radius: 6px; background: #101317; color: #f4f6f8; font: inherit; }
-.dashboard-view { margin-right: 5px; border: 1px solid #42d9ff; border-radius: 6px; background: transparent; color: #42d9ff; cursor: pointer; padding: 7px 10px; }
+.dashboard-player-row { cursor: pointer; }
+.dashboard-player-row:hover { background: #1b2229; }
+.dashboard-player-row:focus-visible { outline: 2px solid #42d9ff; outline-offset: -2px; }
 .dashboard-pagination { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 20px; color: #b7c0ca; }
 .dashboard-pagination button:disabled { opacity: .45; cursor: not-allowed; }
 .details-panel { position: relative; margin-top: 24px; padding: 20px; border: 1px solid #42d9ff; border-radius: 8px; color: #d7dce2; }

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdminDashboard from "./admin-dasbord.jsx";
-import ChangePassword from "./ChangePassword.jsx";
 import AdminSetup from "./AdminSetup.jsx";
 import { api, getApiErrorMessage } from "../api.js";
 import "./Admin.css";
@@ -12,7 +11,6 @@ function Admin() {
   const initialPath = useRef(location.pathname);
   const sessionCheckStarted = useRef(false);
   const [authenticated, setAuthenticated] = useState(false);
-  const [adminEmail, setAdminEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -29,7 +27,6 @@ function Admin() {
       .get("/api/admin/session")
       .then(({ data }) => {
         setAuthenticated(Boolean(data.authenticated));
-        setAdminEmail(data.admin?.email || "");
         if (data.authenticated && initialPath.current === "/admin")
           navigate("/admin/dashboard", { replace: true });
       })
@@ -120,10 +117,7 @@ function Admin() {
       </main>
     );
   return (
-    <>
-      <AdminDashboard api={api} onLogout={logout} />
-      <ChangePassword api={api} email={adminEmail} onLogout={logout} />
-    </>
+    <AdminDashboard api={api} onLogout={logout} />
   );
 }
 export default Admin;
