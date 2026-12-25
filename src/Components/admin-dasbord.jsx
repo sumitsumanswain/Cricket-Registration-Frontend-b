@@ -199,21 +199,32 @@ function AdminDashboard({ api, onLogout }) {
               aria-modal="true"
               aria-labelledby="player-details-title"
             >
-              <button
-                className="dashboard-close"
-                type="button"
-                aria-label="Close player details"
-                onClick={() => setSelected(null)}
-              >
-                ×
-              </button>
+              <div className="details-actions">
+                <button
+                  className="details-delete"
+                  type="button"
+                  onClick={() => remove(selected._id)}
+                >
+                  Delete
+                </button>
+                <button
+                  className="dashboard-close"
+                  type="button"
+                  aria-label="Close player details"
+                  onClick={() => setSelected(null)}
+                >
+                  ×
+                </button>
+              </div>
               <div className="details-content">
                 {selected.passportPhoto?.dataUrl && (
-                  <img
-                    className="details-photo"
-                    src={selected.passportPhoto.dataUrl}
-                    alt={`${selected.fullName} passport`}
-                  />
+                  <div className="details-photo-wrap">
+                    <img
+                      className="details-photo"
+                      src={selected.passportPhoto.dataUrl}
+                      alt={`${selected.fullName} passport`}
+                    />
+                  </div>
                 )}
                 <div>
                   <h2 id="player-details-title">{selected.fullName}</h2>
