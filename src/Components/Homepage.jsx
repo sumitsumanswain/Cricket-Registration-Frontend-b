@@ -3,6 +3,9 @@ import { api, getApiErrorMessage } from "../api.js";
 import TermsConsentSection from "./TermsConsentSection.jsx";
 import "./Homepage.css";
 
+const MAX_PASSPORT_PHOTO_SIZE = 1.5 * 1024 * 1024;
+const PASSPORT_PHOTO_SIZE_ERROR = "Photo must be 1.5 MB or smaller.";
+
 const getRequestErrorMessage = (error) => {
   if (error.response?.data?.code || error.response?.data?.message) {
     return getApiErrorMessage(error, "Unable to submit registration. Please try again.");
@@ -341,18 +344,16 @@ function HomePage() {
 
     const enrollmentForm = document.querySelector("#enrollment-form");
     const passportPhotoInput = document.querySelector("#passport-photo");
-    const maxPhotoSize = 3 * 1024 * 1024;
-
     if (enrollmentForm && passportPhotoInput) {
       passportPhotoInput.addEventListener("change", () => {
         const photo = passportPhotoInput.files[0];
 
-        if (photo && photo.size > maxPhotoSize) {
+        if (photo && photo.size > MAX_PASSPORT_PHOTO_SIZE) {
           passportPhotoInput.setCustomValidity(
-            "Please choose a photo smaller than 3 MB.",
+            PASSPORT_PHOTO_SIZE_ERROR,
           );
-          setFieldErrors({ passportPhoto: "Photo must be 3 MB or smaller." });
-          setFormMessage({ text: "Photo must be 3 MB or smaller.", type: "error-message" });
+          setFieldErrors({ passportPhoto: PASSPORT_PHOTO_SIZE_ERROR });
+          setFormMessage({ text: PASSPORT_PHOTO_SIZE_ERROR, type: "error-message" });
           return;
         }
 
@@ -363,7 +364,7 @@ function HomePage() {
           return next;
         });
         setFormMessage((current) =>
-          current.text === "Photo must be 3 MB or smaller."
+          current.text === PASSPORT_PHOTO_SIZE_ERROR
             ? { text: "", type: "" }
             : current,
         );
@@ -437,6 +438,15 @@ function HomePage() {
         return;
       }
     }
+
+    const passportPhotoInput = enrollmentForm.querySelector("#passport-photo");
+    const passportPhoto = passportPhotoInput?.files[0];
+    if (passportPhoto && passportPhoto.size > MAX_PASSPORT_PHOTO_SIZE) {
+      passportPhotoInput.setCustomValidity(PASSPORT_PHOTO_SIZE_ERROR);
+      setSubmissionError("passportPhoto", PASSPORT_PHOTO_SIZE_ERROR);
+      return;
+    }
+    passportPhotoInput?.setCustomValidity("");
 
     const playingRole = enrollmentForm.elements.playingRole.value;
     if (playingRole === "batting" && !enrollmentForm.elements.battingStyle.value) {
@@ -754,7 +764,7 @@ function HomePage() {
                 aria-invalid={fieldErrors.passportPhoto ? "true" : "false"}
                 required
               />
-              <span className="field-help">Maximum file size: 3 MB</span>
+              <span className="field-help">Maximum file size: 1.5 MB</span>
               {fieldErrors.passportPhoto && (
                 <span className="field-error" role="alert">{fieldErrors.passportPhoto}</span>
               )}
