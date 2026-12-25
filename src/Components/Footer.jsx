@@ -6,7 +6,8 @@ import "./Footer.css";
 function Footer() {
   const [isContactOpen, setIsContactOpen] = useState(false);
   const { pathname } = useLocation();
-  const isDashboardRoute = pathname === "/admin/dashboard";
+  const isDashboardRoute =
+    pathname === "/dashboard" || pathname === "/admin/dashboard";
 
   return (
     <>
@@ -32,7 +33,9 @@ function Footer() {
                 Home
               </NavLink>
             )}
-            <NavLink to="/admin">Player Dashboard</NavLink>
+            {!isDashboardRoute && (
+              <NavLink to="/admin">Player Dashboard</NavLink>
+            )}
             <button type="button" onClick={() => setIsContactOpen(true)}>
               Contact
             </button>
