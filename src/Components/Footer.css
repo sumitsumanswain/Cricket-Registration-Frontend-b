@@ -83,6 +83,12 @@
   outline-offset: 4px;
 }
 
+.footer-home-link {
+  color: #42d9ff !important;
+  border-bottom: 1px solid #42d9ff;
+  padding-bottom: 3px;
+}
+
 .contact-modal-open {
   overflow: hidden;
 }

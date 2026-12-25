@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import Contact from "./Contact.jsx";
 import "./Footer.css";
 
 function Footer() {
   const [isContactOpen, setIsContactOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isDashboardRoute = pathname === "/admin/dashboard";
 
   return (
     <>
@@ -25,6 +27,11 @@ function Footer() {
           </div>
 
           <nav className="footer-nav" aria-label="Footer navigation">
+            {isDashboardRoute && (
+              <NavLink className="footer-home-link" to="/" end>
+                Home
+              </NavLink>
+            )}
             <NavLink to="/admin">Player Dashboard</NavLink>
             <button type="button" onClick={() => setIsContactOpen(true)}>
               Contact
