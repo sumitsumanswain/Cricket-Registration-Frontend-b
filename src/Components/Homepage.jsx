@@ -267,6 +267,21 @@ function HomePage() {
   const [fieldErrors, setFieldErrors] = useState({});
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsError, setTermsError] = useState("");
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+  useEffect(() => {
+    if (!showSuccessModal) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setShowSuccessModal(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [showSuccessModal]);
 
   const setSubmissionError = (field, message) => {
     setFieldErrors({ [field]: message });
@@ -489,6 +504,7 @@ function HomePage() {
       setBowlingStyle("");
       setTermsAccepted(false);
       setTermsError("");
+      setShowSuccessModal(true);
     } catch (error) {
       const registrationConflict =
         error.response?.status === 409 &&
@@ -766,6 +782,39 @@ function HomePage() {
           </form>
         </section>
       </main>
+      {showSuccessModal && (
+        <div
+          className="registration-success-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowSuccessModal(false);
+          }}
+        >
+          <section
+            className="registration-success-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="registration-success-title"
+            aria-describedby="registration-success-message"
+          >
+            <button
+              type="button"
+              className="registration-success-close"
+              aria-label="Close registration confirmation"
+              onClick={() => setShowSuccessModal(false)}
+            >
+              ×
+            </button>
+            <div className="registration-success-icon" aria-hidden="true">
+              <span>✓</span>
+            </div>
+            <h2 id="registration-success-title">Thank you! Registration successful</h2>
+            <p id="registration-success-message">
+              When you get selected, you’ll receive a selection notification.
+            </p>
+          </section>
+        </div>
+      )}
     </>
   );
 }
