@@ -97,94 +97,117 @@ function AdminDashboard({ api, onLogout }) {
           </label>
         </div>
         {error && (
-          <p className="admin-error" role="alert">
-            {error}
-          </p>
+          <div className="player-state-panel player-state-error" role="alert">
+            <div className="player-state-error-icon" aria-hidden="true">!</div>
+            <h2>Unable to Load Player Details. Please Try Again.</h2>
+            <p>{error}</p>
+            <button type="button" className="player-state-retry" onClick={load}>
+              Retry
+            </button>
+          </div>
         )}
         <div className="dashboard-table-wrapper">
-          {loading && <p className="dashboard-empty">Loading registrations…</p>}
-          <table className="dashboard-table">
-            <thead>
-              <tr>
-                <th>Photo</th>
-                <th>Name</th>
-                <th>Phone</th>
-                <th>Village</th>
-                <th>Role</th>
-                <th>Submitted</th>
-                <th>Manage</th>
-              </tr>
-            </thead>
-            <tbody>
-              {!loading && records.length ? (
-                records.map((record) => (
-                  <tr
-                    key={record._id}
-                    className="dashboard-player-row"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`View details for ${record.fullName}`}
-                    onClick={() => setSelected(record)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setSelected(record);
-                      }
-                    }}
-                  >
-                    <td>
-                      {record.passportPhoto?.dataUrl ? (
-                        <img
-                          className="player-photo"
-                          src={record.passportPhoto.dataUrl}
-                          alt={`${record.fullName} passport`}
-                        />
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td>{record.fullName}</td>
-                    <td>{record.mobileNumber}</td>
-                    <td>{record.village}</td>
-                    <td>{record.playingRole}</td>
-                    <td>{new Date(record.createdAt).toLocaleDateString()}</td>
-                    <td>
-                      <button
-                        className="dashboard-delete"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          remove(record._id);
-                        }}
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              ) : !loading ? (
+          {loading ? (
+            <div className="player-loading-state" role="status" aria-live="polite">
+              <div className="cricket-loader" aria-hidden="true">
+                <div className="cricket-loader-ring" />
+                <div className="cricket-loader-ball">
+                  <span />
+                </div>
+              </div>
+              <h2>
+                Loading Player Details
+                <span className="loading-dots" aria-hidden="true">
+                  <i /><i /><i />
+                </span>
+              </h2>
+              <p>Fetching player information securely.</p>
+              <div className="player-loading-progress" aria-hidden="true">
+                <span />
+              </div>
+            </div>
+          ) : error ? null : records.length ? (
+            <table className="dashboard-table">
+              <thead>
                 <tr>
-                  <td className="dashboard-empty" colSpan="7">
-                    No registrations found.
-                  </td>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Village</th>
+                  <th>Role</th>
+                  <th>Submitted</th>
+                  <th>Manage</th>
                 </tr>
-              ) : null}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {records.map((record) => (
+                    <tr
+                      key={record._id}
+                      className="dashboard-player-row"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`View details for ${record.fullName}`}
+                      onClick={() => setSelected(record)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setSelected(record);
+                        }
+                      }}
+                    >
+                      <td>
+                        {record.passportPhoto?.dataUrl ? (
+                          <img
+                            className="player-photo"
+                            src={record.passportPhoto.dataUrl}
+                            alt={`${record.fullName} passport`}
+                          />
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td>{record.fullName}</td>
+                      <td>{record.mobileNumber}</td>
+                      <td>{record.village}</td>
+                      <td>{record.playingRole}</td>
+                      <td>{new Date(record.createdAt).toLocaleDateString()}</td>
+                      <td>
+                        <button
+                          className="dashboard-delete"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            remove(record._id);
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          ) : (
+            <div className="player-state-panel" role="status">
+              <h2>No Player Details Found.</h2>
+            </div>
+          )}
         </div>
-        <div className="dashboard-pagination">
-          <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Previous
-          </button>
-          <span>
-            Page {page} of {pagination.pages || 1}
-          </span>
-          <button
-            disabled={page >= (pagination.pages || 1)}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </button>
-        </div>
+        {!loading && !error && records.length > 0 && (
+          <div className="dashboard-pagination">
+            <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+              Previous
+            </button>
+            <span>
+              Page {page} of {pagination.pages || 1}
+            </span>
+            <button
+              disabled={page >= (pagination.pages || 1)}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </button>
+          </div>
+        )}
         {selected && (
           <div
             className="details-modal-backdrop"
