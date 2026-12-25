@@ -3,7 +3,7 @@ import HomePage from './Components/Homepage.jsx';
 import Header from './Components/Header.jsx';
 import Footer from './Components/Footer.jsx';
 import AnnouncementPopup from './Components/AnnouncementPopup.jsx';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import './App.css';
 
 const Admin = lazy(() => import('./Components/Admin.jsx'));
@@ -25,6 +25,8 @@ function App() {
       <Suspense fallback={<AdminLoadingFallback />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/add-new" element={<HomePage />} />
+          <Route path="/dashboard" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/admin/setup" element={<Admin />} />
           <Route path="/admin/dashboard" element={<Admin />} />
