@@ -37,6 +37,19 @@ function AdminDashboard({ api, onLogout }) {
     const timer = setTimeout(load, 250);
     return () => clearTimeout(timer);
   }, [load]);
+  useEffect(() => {
+    if (!selected) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setSelected(null);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selected]);
   const remove = async (id) => {
     if (!window.confirm("Delete this registration record permanently?")) return;
     try {
@@ -173,53 +186,68 @@ function AdminDashboard({ api, onLogout }) {
           </button>
         </div>
         {selected && (
-          <div className="details-panel">
-            <button
-              className="dashboard-close"
-              onClick={() => setSelected(null)}
+          <div
+            className="details-modal-backdrop"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) setSelected(null);
+            }}
+          >
+            <section
+              className="details-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="player-details-title"
             >
-              Close
-            </button>
-            <div className="details-content">
-              {selected.passportPhoto?.dataUrl && (
-                <img
-                  className="details-photo"
-                  src={selected.passportPhoto.dataUrl}
-                  alt={`${selected.fullName} passport`}
-                />
-              )}
-              <div>
-                <h2>{selected.fullName}</h2>
-                <p>
-                  <strong>Mobile number:</strong> {selected.mobileNumber}
-                </p>
-                <p>
-                  <strong>Date of birth:</strong> {selected.dateOfBirth}
-                </p>
-                <p>
-                  <strong>Age:</strong> {selected.age || "—"}
-                </p>
-                <p>
-                  <strong>Village:</strong> {selected.village}
-                </p>
-                <p>
-                  <strong>Playing role:</strong> {selected.playingRole}
-                </p>
-                <p>
-                  <strong>Jersey size:</strong> {selected.jerseySize}
-                </p>
-                <p>
-                  <strong>Batting style:</strong> {selected.battingStyle || "—"}
-                </p>
-                <p>
-                  <strong>Bowling style:</strong> {selected.bowlingStyle || "—"}
-                </p>
-                <p>
-                  <strong>Submitted:</strong>{" "}
-                  {new Date(selected.createdAt).toLocaleString()}
-                </p>
+              <button
+                className="dashboard-close"
+                type="button"
+                aria-label="Close player details"
+                onClick={() => setSelected(null)}
+              >
+                ×
+              </button>
+              <div className="details-content">
+                {selected.passportPhoto?.dataUrl && (
+                  <img
+                    className="details-photo"
+                    src={selected.passportPhoto.dataUrl}
+                    alt={`${selected.fullName} passport`}
+                  />
+                )}
+                <div>
+                  <h2 id="player-details-title">{selected.fullName}</h2>
+                  <p>
+                    <strong>Mobile number:</strong> {selected.mobileNumber}
+                  </p>
+                  <p>
+                    <strong>Date of birth:</strong> {selected.dateOfBirth}
+                  </p>
+                  <p>
+                    <strong>Age:</strong> {selected.age || "—"}
+                  </p>
+                  <p>
+                    <strong>Village:</strong> {selected.village}
+                  </p>
+                  <p>
+                    <strong>Playing role:</strong> {selected.playingRole}
+                  </p>
+                  <p>
+                    <strong>Jersey size:</strong> {selected.jerseySize}
+                  </p>
+                  <p>
+                    <strong>Batting style:</strong> {selected.battingStyle || "—"}
+                  </p>
+                  <p>
+                    <strong>Bowling style:</strong> {selected.bowlingStyle || "—"}
+                  </p>
+                  <p>
+                    <strong>Submitted:</strong>{" "}
+                    {new Date(selected.createdAt).toLocaleString()}
+                  </p>
+                </div>
               </div>
-            </div>
+            </section>
           </div>
         )}
       </section>
