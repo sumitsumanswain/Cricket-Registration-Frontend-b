@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import HomePage from './Components/Homepage.jsx';
 import Header from './Components/Header.jsx';
 import Footer from './Components/Footer.jsx';
+import AnnouncementPopup from './Components/AnnouncementPopup.jsx';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
 
@@ -20,6 +21,7 @@ function App() {
   return (
     <BrowserRouter>
       <Header />
+      <AnnouncementPopup />
       <Suspense fallback={<AdminLoadingFallback />}>
         <Routes>
           <Route path="/" element={<HomePage />} />
