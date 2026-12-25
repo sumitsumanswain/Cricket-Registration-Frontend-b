@@ -259,6 +259,11 @@ function HomePage() {
   const [mobileNumberError, setMobileNumberError] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [dateOfBirthError, setDateOfBirthError] = useState("");
+  const [village, setVillage] = useState("");
+  const [playingRole, setPlayingRole] = useState("");
+  const [jerseySize, setJerseySize] = useState("");
+  const [battingStyle, setBattingStyle] = useState("");
+  const [bowlingStyle, setBowlingStyle] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsError, setTermsError] = useState("");
@@ -352,6 +357,20 @@ function HomePage() {
     }
   }, []);
 
+  useEffect(() => {
+    const battingField = document.querySelector("#batting-field");
+    const bowlingField = document.querySelector("#bowling-field");
+    const battingStyleInput = document.querySelector("#batting-style");
+    const bowlingStyleInput = document.querySelector("#bowling-style");
+    if (!battingField || !bowlingField || !battingStyleInput || !bowlingStyleInput) return;
+    const showBatting = playingRole === "batting" || playingRole === "all-rounder";
+    const showBowling = playingRole === "bowling" || playingRole === "all-rounder";
+    battingField.hidden = !showBatting;
+    bowlingField.hidden = !showBowling;
+    battingStyleInput.disabled = !showBatting;
+    bowlingStyleInput.disabled = !showBowling;
+  }, [playingRole]);
+
   const submitRegistration = async (event) => {
     event.preventDefault();
     if (submitting) return;
@@ -433,8 +452,22 @@ function HomePage() {
     setSubmitting(true);
     setFormMessage({ text: "", type: "" });
     try {
-      const formData = Object.fromEntries(new FormData(enrollmentForm));
-      formData.termsAccepted = termsAccepted;
+      const formData = {
+        fullName: fullName.trim(),
+        mobileNumber,
+        dateOfBirth,
+        age: formatAge(dateOfBirth),
+        village,
+        playingRole,
+        jerseySize,
+        battingStyle: playingRole === "batting" || playingRole === "all-rounder"
+          ? battingStyle
+          : "",
+        bowlingStyle: playingRole === "bowling" || playingRole === "all-rounder"
+          ? bowlingStyle
+          : "",
+        termsAccepted,
+      };
       const photo = enrollmentForm.querySelector("#passport-photo").files[0];
       formData.passportPhoto = photo ? await readPhoto(photo) : null;
       const { data: created } = await api.post("/api/registrations", formData);
@@ -449,6 +482,11 @@ function HomePage() {
       setMobileNumberError("");
       setDateOfBirth("");
       setDateOfBirthError("");
+      setVillage("");
+      setPlayingRole("");
+      setJerseySize("");
+      setBattingStyle("");
+      setBowlingStyle("");
       setTermsAccepted(false);
       setTermsError("");
     } catch (error) {
@@ -568,9 +606,10 @@ function HomePage() {
                 id="village"
                 name="village"
                 autoComplete="address-level2"
-                defaultValue=""
+                value={village}
                 aria-invalid={fieldErrors.village ? "true" : "false"}
                 onChange={(event) => {
+                  setVillage(event.target.value);
                   if (event.target.value) clearFieldError("village");
                 }}
                 required
@@ -595,10 +634,14 @@ function HomePage() {
               <select
                 id="playing-role"
                 name="playingRole"
-                defaultValue=""
+                value={playingRole}
                 aria-invalid={fieldErrors.playingRole ? "true" : "false"}
                 onChange={(event) => {
-                if (event.target.value) clearFieldError("playingRole");
+                  const value = event.target.value;
+                  setPlayingRole(value);
+                  if (value !== "batting" && value !== "all-rounder") setBattingStyle("");
+                  if (value !== "bowling" && value !== "all-rounder") setBowlingStyle("");
+                  if (value) clearFieldError("playingRole");
                 }}
                 required
               >
@@ -618,9 +661,10 @@ function HomePage() {
               <select
                 id="jersey-size"
                 name="jerseySize"
-                defaultValue=""
+                value={jerseySize}
                 aria-invalid={fieldErrors.jerseySize ? "true" : "false"}
                 onChange={(event) => {
+                  setJerseySize(event.target.value);
                   if (event.target.value) clearFieldError("jerseySize");
                 }}
                 required
@@ -643,9 +687,10 @@ function HomePage() {
               <select
                 id="batting-style"
                 name="battingStyle"
-                defaultValue=""
+                value={battingStyle}
                 aria-invalid={fieldErrors.battingStyle ? "true" : "false"}
                 onChange={(event) => {
+                  setBattingStyle(event.target.value);
                   if (event.target.value) clearFieldError("battingStyle");
                 }}
                 disabled
@@ -665,9 +710,10 @@ function HomePage() {
               <select
                 id="bowling-style"
                 name="bowlingStyle"
-                defaultValue=""
+                value={bowlingStyle}
                 aria-invalid={fieldErrors.bowlingStyle ? "true" : "false"}
                 onChange={(event) => {
+                  setBowlingStyle(event.target.value);
                   if (event.target.value) clearFieldError("bowlingStyle");
                 }}
                 disabled

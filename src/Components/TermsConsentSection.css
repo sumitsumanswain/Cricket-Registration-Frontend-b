@@ -67,6 +67,8 @@
 
 .terms-submit-button {
   width: 100%;
+  display: block;
+  color: #101317;
   text-transform: uppercase;
 }
 

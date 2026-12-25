@@ -222,14 +222,7 @@ function AdminDashboard({ api, onLogout }) {
               aria-modal="true"
               aria-labelledby="player-details-title"
             >
-              <div className="details-actions">
-                <button
-                  className="details-delete"
-                  type="button"
-                  onClick={() => remove(selected._id)}
-                >
-                  Delete
-                </button>
+              <div className="details-actions details-actions-top">
                 <button
                   className="dashboard-close"
                   type="button"
@@ -280,6 +273,15 @@ function AdminDashboard({ api, onLogout }) {
                     {new Date(selected.createdAt).toLocaleString()}
                   </p>
                 </div>
+              </div>
+              <div className="details-actions details-actions-bottom">
+                <button
+                  className="details-delete"
+                  type="button"
+                  onClick={() => remove(selected._id)}
+                >
+                  Delete
+                </button>
               </div>
             </section>
           </div>

@@ -95,6 +95,7 @@
 .details-photo-wrap { width: 100%; display: flex; justify-content: center; }
 .details-photo { width: 180px; height: 180px; border: 2px solid #42d9ff; border-radius: 10px; object-fit: cover; }
 .details-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; min-height: 38px; }
+.details-actions-bottom { margin-top: 18px; }
 .details-delete { padding: 8px 14px; border: 1px solid #ff9aaa; border-radius: 6px; background: transparent; color: #ff9aaa; font: inherit; font-weight: 700; cursor: pointer; }
 .details-delete:hover { border-color: #42d9ff; color: #42d9ff; }
 .dashboard-close { border: 0; background: transparent; color: #42d9ff; font-size: 1.8rem; line-height: 1; cursor: pointer; }

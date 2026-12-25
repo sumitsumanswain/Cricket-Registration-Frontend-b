@@ -66,7 +66,13 @@ body {
   border-radius: 6px;
   background: #171b20;
   color: #f4f6f8;
+  color-scheme: dark;
   font: inherit;
+}
+
+.form-field select option {
+  background: #171b20;
+  color: #f4f6f8;
 }
 
 .form-field textarea {
