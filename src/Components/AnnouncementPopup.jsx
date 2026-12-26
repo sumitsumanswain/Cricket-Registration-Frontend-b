@@ -2,14 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "./AnnouncementPopup.css";
 
 const SESSION_KEY = "bpl-attendance-notice-dismissed";
-const OPEN_DELAY_MS = 15 * 1000;
+const OPEN_DELAY_MS = 0;
+const AUTO_DISMISS_MS = 5 * 1000;
 const EXIT_DELAY_MS = 240;
 
 function AnnouncementPopup() {
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const dialogRef = useRef(null);
-  const closeButtonRef = useRef(null);
   const closeTimerRef = useRef(null);
 
   const dismissPopup = useCallback(() => {
@@ -48,15 +48,9 @@ function AnnouncementPopup() {
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
+    dialogRef.current?.focus();
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        dismissPopup();
-        return;
-      }
-
       if (event.key !== "Tab" || !dialogRef.current) return;
       const focusable = dialogRef.current.querySelectorAll(
         'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -81,6 +75,12 @@ function AnnouncementPopup() {
     };
   }, [dismissPopup, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || isClosing) return undefined;
+    const timer = window.setTimeout(dismissPopup, AUTO_DISMISS_MS);
+    return () => window.clearTimeout(timer);
+  }, [dismissPopup, isClosing, isOpen]);
+
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
   }, []);
@@ -92,21 +92,12 @@ function AnnouncementPopup() {
       <section
         ref={dialogRef}
         className="announcement-dialog"
+        tabIndex="-1"
         role="dialog"
         aria-modal="true"
         aria-labelledby="attendance-notice-title"
         aria-describedby="attendance-notice-description"
       >
-        <button
-          ref={closeButtonRef}
-          type="button"
-          className="announcement-close"
-          aria-label="Close official player notice"
-          onClick={dismissPopup}
-        >
-          <span aria-hidden="true">×</span>
-        </button>
-
         <header className="announcement-header">
           <div className="attention-heading">
             <span className="attention-indicator" aria-hidden="true" />
@@ -141,9 +132,6 @@ function AnnouncementPopup() {
         </div>
 
         <footer className="announcement-footer">
-          <button type="button" className="announcement-understand" onClick={dismissPopup}>
-            I UNDERSTAND
-          </button>
           <p>BPL ASSOCIATION <span>|</span> OFFICIAL PLAYER NOTICE</p>
         </footer>
       </section>

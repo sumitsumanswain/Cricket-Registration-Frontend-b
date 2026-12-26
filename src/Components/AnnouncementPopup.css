@@ -39,41 +39,6 @@
   background: linear-gradient(90deg, transparent, #d9ad5d, transparent);
 }
 
-.announcement-close {
-  position: absolute;
-  z-index: 2;
-  top: 16px;
-  right: 16px;
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
-  font-size: 26px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
-}
-
-.announcement-close span {
-  transform: translateY(-1px);
-}
-
-.announcement-close:hover {
-  border-color: #e0b96a;
-  background: rgba(196, 35, 54, 0.35);
-  transform: rotate(90deg);
-}
-
-.announcement-close:focus-visible,
-.announcement-understand:focus-visible {
-  outline: 3px solid #ffd98a;
-  outline-offset: 3px;
-}
-
 .announcement-header {
   padding: 28px 64px 15px 32px;
 }
@@ -180,30 +145,6 @@
   background: rgba(0, 0, 0, 0.18);
 }
 
-.announcement-understand {
-  min-width: 210px;
-  min-height: 48px;
-  border: 1px solid #f2cb7c;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #ba263b 0%, #7f1727 100%);
-  box-shadow: 0 8px 24px rgba(186, 38, 59, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font: 800 0.95rem Arial, Helvetica, sans-serif;
-  letter-spacing: 0.09em;
-  cursor: pointer;
-  transition: filter 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-}
-
-.announcement-understand:hover {
-  filter: brightness(1.12);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(186, 38, 59, 0.36);
-}
-
-.announcement-understand:active {
-  transform: translateY(0);
-}
-
 .announcement-footer p {
   margin: 0;
   color: #cfc5af;
@@ -266,11 +207,6 @@
     padding: 22px 56px 12px 20px;
   }
 
-  .announcement-close {
-    top: 12px;
-    right: 12px;
-  }
-
   .announcement-body {
     padding: 8px 20px 18px;
   }
@@ -283,9 +219,6 @@
     padding: 16px 20px 14px;
   }
 
-  .announcement-understand {
-    width: 100%;
-  }
 }
 
 @media (max-height: 650px) {
@@ -318,8 +251,7 @@
     animation-iteration-count: 1 !important;
   }
 
-  .announcement-close,
-  .announcement-understand {
+  .announcement-dialog {
     transition: none;
   }
 }
