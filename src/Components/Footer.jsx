@@ -28,6 +28,13 @@ function Footer() {
           </div>
 
           <nav className="footer-nav" aria-label="Footer navigation">
+            <a
+              href="https://my-portfolio-eiomtcv8y-sumitdev.vercel.app/#home"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Portfolio
+            </a>
             {isDashboardRoute && (
               <NavLink className="footer-home-link" to="/" end>
                 Home

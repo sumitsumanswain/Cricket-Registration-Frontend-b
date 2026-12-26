@@ -12,6 +12,14 @@ function Header() {
         <NavLink className={({ isActive }) => `nav-button${isActive ? " active" : ""}`} to="/" end>
           HOME
         </NavLink>
+        <a
+          className="nav-button"
+          href="https://my-portfolio-eiomtcv8y-sumitdev.vercel.app/#home"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          PORTFOLIO
+        </a>
         <NavLink className={({ isActive }) => `nav-button${isActive ? " active" : ""}`} to="/admin">
           ADMIN
         </NavLink>
