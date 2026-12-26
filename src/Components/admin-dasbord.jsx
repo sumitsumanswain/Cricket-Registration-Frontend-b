@@ -167,7 +167,7 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
                       }}
                     >
                       <td>
-                        <strong>REGISTRATION NO: {formatRegistrationNumber(record.registrationNumber)}</strong>
+                        <strong>NO: {formatRegistrationNumber(record.registrationNumber)}</strong>
                       </td>
                       <td>
                         {record.passportPhoto?.dataUrl ? (
