@@ -2,14 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import "./AnnouncementPopup.css";
 
 const SESSION_KEY = "bpl-attendance-notice-dismissed";
-const OPEN_DELAY_MS = 0;
-const AUTO_DISMISS_MS = 5 * 1000;
+const OPEN_DELAY_MS = 5 * 1000;
 const EXIT_DELAY_MS = 240;
 
 function AnnouncementPopup() {
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const dialogRef = useRef(null);
+  const understandButtonRef = useRef(null);
   const closeTimerRef = useRef(null);
 
   const dismissPopup = useCallback(() => {
@@ -48,7 +48,7 @@ function AnnouncementPopup() {
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    dialogRef.current?.focus();
+    understandButtonRef.current?.focus();
 
     const handleKeyDown = (event) => {
       if (event.key !== "Tab" || !dialogRef.current) return;
@@ -74,12 +74,6 @@ function AnnouncementPopup() {
       document.body.style.overflow = previousOverflow;
     };
   }, [dismissPopup, isOpen]);
-
-  useEffect(() => {
-    if (!isOpen || isClosing) return undefined;
-    const timer = window.setTimeout(dismissPopup, AUTO_DISMISS_MS);
-    return () => window.clearTimeout(timer);
-  }, [dismissPopup, isClosing, isOpen]);
 
   useEffect(() => () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
@@ -132,6 +126,14 @@ function AnnouncementPopup() {
         </div>
 
         <footer className="announcement-footer">
+          <button
+            ref={understandButtonRef}
+            type="button"
+            className="announcement-understand"
+            onClick={dismissPopup}
+          >
+            I UNDERSTAND
+          </button>
           <p>BPL ASSOCIATION <span>|</span> OFFICIAL PLAYER NOTICE</p>
         </footer>
       </section>
