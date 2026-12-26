@@ -35,7 +35,7 @@
   font-weight: 700;
 }
 
-.dashboard-logout { padding: 10px 16px; }
+.dashboard-logout { padding: 10px 16px; border-color: #42d9ff; }
 .dashboard-delete { padding: 7px 10px; color: #ff9aaa; }
 .dashboard-logout:hover, .dashboard-delete:hover { border-color: #42d9ff; }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AdminDashboard from "./admin-dasbord.jsx";
 import AdminSetup from "./AdminSetup.jsx";
@@ -8,45 +8,35 @@ import "./Admin.css";
 function Admin() {
   const location = useLocation();
   const navigate = useNavigate();
-  const initialPath = useRef(location.pathname);
-  const sessionCheckStarted = useRef(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const authenticatedRef = useRef(false);
 
   useEffect(() => {
-    if (sessionCheckStarted.current) return;
-    sessionCheckStarted.current = true;
-    const startedAt = performance.now();
-    console.info(
-      `[Admin] route ${initialPath.current} mounted; checking session.`,
-    );
-    api
-      .get("/api/admin/session")
-      .then(({ data }) => {
-        setAuthenticated(Boolean(data.authenticated));
-        if (data.authenticated && initialPath.current === "/admin")
-          navigate("/admin/dashboard", { replace: true });
-      })
-      .catch(() => setAuthenticated(false))
-      .finally(() => {
-        console.info(
-          `[Admin] session check finished in ${Math.round(performance.now() - startedAt)}ms.`,
-        );
-        setLoading(false);
-      });
-  }, [navigate]);
+    return () => {
+      if (!authenticatedRef.current) return;
+      api.post("/api/admin/logout").catch(() => {});
+    };
+  }, []);
+
   const login = async (event) => {
     event.preventDefault();
     setError("");
     setLoading(true);
     try {
       await api.post("/api/admin/login", { password });
-      setAuthenticated(true);
       setPassword("");
-      navigate("/admin/dashboard", { replace: true });
+      setUnlocking(true);
+      window.setTimeout(() => {
+        authenticatedRef.current = true;
+        setAuthenticated(true);
+        setUnlocking(false);
+        navigate("/admin/dashboard", { replace: true });
+      }, 420);
     } catch (requestError) {
       setError(getApiErrorMessage(requestError, "Unable to log in."));
     } finally {
@@ -54,24 +44,36 @@ function Admin() {
     }
   };
   const logout = async () => {
-    await api.post("/api/admin/logout");
-    setAuthenticated(false);
-    navigate("/admin", { replace: true });
+    try {
+      await api.post("/api/admin/logout");
+    } finally {
+      authenticatedRef.current = false;
+      setAuthenticated(false);
+      setPassword("");
+      setError("");
+      navigate("/admin", { replace: true });
+    }
   };
+  const handleSessionExpired = useCallback(() => {
+    authenticatedRef.current = false;
+    setAuthenticated(false);
+    setError("Your admin session expired. Unlock the dashboard again.");
+  }, []);
   if (location.pathname === "/admin/setup") return <AdminSetup api={api} />;
-  if (loading)
-    return (
-      <main className="admin-page admin-loading" role="status" aria-live="polite">
-        <span className="admin-loading-spinner" aria-hidden="true" />
-        <p>Loading access…</p>
-      </main>
-    );
   if (!authenticated)
     return (
-      <main className="admin-page">
-        <section className="admin-login" aria-labelledby="admin-title">
-          <h1 id="admin-title">Admin Login</h1>
-          <p>Enter the administrator password to manage registrations.</p>
+      <main className={`admin-page admin-lock-page${unlocking ? " is-unlocking" : ""}`}>
+        <section className="admin-lock" aria-labelledby="admin-title">
+          <div className="admin-lock-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <rect x="4" y="10" width="16" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 018 0v3" />
+              <circle cx="12" cy="16" r="1" />
+              <path d="M12 17v2" />
+            </svg>
+          </div>
+          <h1 id="admin-title">ADMIN DASHBOARD LOCKED</h1>
+          <p>Authentication is required to view and manage player registrations.</p>
           <form onSubmit={login}>
             <label htmlFor="admin-password">Password</label>
             <div className="password-field">
@@ -109,15 +111,15 @@ function Admin() {
                 {error}
               </p>
             )}
-            <button className="submit-button" type="submit" disabled={loading}>
-              {loading ? "Signing in…" : "Login"}
+            <button className="submit-button" type="submit" disabled={loading || unlocking}>
+              {unlocking ? "Unlocking…" : loading ? "Verifying…" : "UNLOCK DASHBOARD"}
             </button>
           </form>
         </section>
       </main>
     );
   return (
-    <AdminDashboard api={api} onLogout={logout} />
+    <AdminDashboard api={api} onLogout={logout} onSessionExpired={handleSessionExpired} />
   );
 }
 export default Admin;

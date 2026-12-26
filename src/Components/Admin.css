@@ -33,7 +33,7 @@
   }
 }
 
-.admin-login,
+.admin-lock,
 .admin-dashboard {
   width: min(100%, 1100px);
   margin: 0 auto;
@@ -43,8 +43,108 @@
   background: #171b20;
 }
 
-.admin-login {
+.admin-lock {
   max-width: 440px;
+}
+
+.admin-lock-page {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 120px);
+  background:
+    radial-gradient(circle at 50% 20%, rgba(66, 217, 255, 0.09), transparent 28%);
+}
+
+.admin-lock {
+  text-align: center;
+  border-color: rgba(66, 217, 255, 0.28);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
+  animation: admin-lock-enter 260ms ease-out both;
+}
+
+.admin-lock-icon {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border: 1px solid rgba(66, 217, 255, 0.38);
+  border-radius: 50%;
+  background: rgba(66, 217, 255, 0.07);
+  color: #42d9ff;
+  box-shadow: 0 0 28px rgba(66, 217, 255, 0.12);
+}
+
+.admin-lock-icon svg {
+  width: 38px;
+  height: 38px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.admin-lock h1 {
+  font-size: clamp(1.25rem, 4vw, 1.65rem);
+  letter-spacing: 0.04em;
+}
+
+.admin-lock form {
+  text-align: left;
+}
+
+.admin-lock form {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.admin-lock label {
+  color: #d7dce2;
+  font-weight: 700;
+}
+
+.admin-lock input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 52px 10px 12px;
+  border: 1px solid #48525d;
+  border-radius: 6px;
+  background: #101317;
+  color: #f4f6f8;
+  font: inherit;
+}
+
+.admin-lock .submit-button {
+  min-height: 46px;
+  border: 1px solid #42d9ff;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #168caf, #075b83);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.admin-lock .submit-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.admin-lock.is-unlocking,
+.admin-lock-page.is-unlocking .admin-lock {
+  animation: admin-unlock-success 420ms ease-in both;
+}
+
+@keyframes admin-lock-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes admin-unlock-success {
+  to { opacity: 0; transform: scale(1.025); filter: brightness(1.35); }
 }
 
 .admin-page h1 {

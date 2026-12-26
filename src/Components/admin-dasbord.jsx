@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getApiErrorMessage } from "../api.js";
 import "./admin-dashbord.css";
 
-function AdminDashboard({ api, onLogout }) {
+function AdminDashboard({ api, onLogout, onSessionExpired }) {
   const [records, setRecords] = useState([]);
   const [stats, setStats] = useState({ totalRegistrations: 0 });
   const [search, setSearch] = useState("");
@@ -27,12 +27,16 @@ function AdminDashboard({ api, onLogout }) {
       setPagination(list.data.pagination);
       setStats(summary.data);
     } catch (e) {
+      if (e?.response?.status === 401) {
+        onSessionExpired();
+        return;
+      }
       setError(getApiErrorMessage(e, "Unable to load dashboard data."));
     } finally {
       console.info(`[AdminDashboard] data load finished in ${Math.round(performance.now() - startedAt)}ms.`);
       setLoading(false);
     }
-  }, [api, page, search]);
+  }, [api, page, search, onSessionExpired]);
   useEffect(() => {
     const timer = setTimeout(load, 250);
     return () => clearTimeout(timer);
@@ -57,6 +61,10 @@ function AdminDashboard({ api, onLogout }) {
       if (selected?._id === id) setSelected(null);
       load();
     } catch (e) {
+      if (e?.response?.status === 401) {
+        onSessionExpired();
+        return;
+      }
       setError(getApiErrorMessage(e, "Unable to delete this registration."));
     }
   };
@@ -72,7 +80,7 @@ function AdminDashboard({ api, onLogout }) {
             <p>Manage all cricket registration submissions</p>
           </div>
           <button className="dashboard-logout" onClick={onLogout}>
-            Log out
+            LOCK DASHBOARD
           </button>
         </div>
         <div className="dashboard-tools">
