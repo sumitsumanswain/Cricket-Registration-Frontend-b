@@ -138,6 +138,7 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
             <table className="dashboard-table">
               <thead>
                 <tr>
+                  <th>Registration No.</th>
                   <th>Photo</th>
                   <th>Name</th>
                   <th>Phone</th>
@@ -163,6 +164,7 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
                         }
                       }}
                     >
+                      <td>{record.registrationNumber ?? "—"}</td>
                       <td>
                         {record.passportPhoto?.dataUrl ? (
                           <img
@@ -252,6 +254,10 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
                 )}
                 <div>
                   <h2 id="player-details-title">{selected.fullName}</h2>
+                  <p>
+                    <strong>Registration number:</strong>{" "}
+                    {selected.registrationNumber ?? "—"}
+                  </p>
                   <p>
                     <strong>Mobile number:</strong> {selected.mobileNumber}
                   </p>
