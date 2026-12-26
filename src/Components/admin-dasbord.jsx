@@ -11,8 +11,15 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const formatRegistrationNumber = (number) =>
-    Number.isInteger(number) ? String(number).padStart(3, "0") : "—";
+  const formatRegistrationNumber = (number) => {
+    const value = String(number ?? "").trim();
+    if (!value) return "—";
+    if (/^\d{2,}$/.test(value)) return value;
+    const numericValue = Number.parseInt(value, 10);
+    return Number.isInteger(numericValue)
+      ? String(numericValue).padStart(2, "0")
+      : "—";
+  };
   const load = useCallback(async () => {
     const startedAt = performance.now();
     console.info(`[AdminDashboard] data load started for page=${page}, search=${JSON.stringify(search)}.`);
@@ -167,7 +174,7 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
                       }}
                     >
                       <td>
-                        <strong>NO: {formatRegistrationNumber(record.registrationNumber)}</strong>
+                        <strong>REGISTRATION NO: {formatRegistrationNumber(record.registrationNumber)}</strong>
                       </td>
                       <td>
                         {record.passportPhoto?.dataUrl ? (
