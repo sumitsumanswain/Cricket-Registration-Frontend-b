@@ -6,6 +6,9 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
   const [records, setRecords] = useState([]);
   const [stats, setStats] = useState({ totalRegistrations: 0 });
   const [search, setSearch] = useState("");
+  const [suggestions, setSuggestions] = useState([]);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ pages: 1 });
   const [selected, setSelected] = useState(null);
@@ -50,6 +53,43 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
     const timer = setTimeout(load, 250);
     return () => clearTimeout(timer);
   }, [load]);
+  useEffect(() => {
+    const query = search.trim();
+    if (!query) return undefined;
+
+    let ignore = false;
+    const timer = setTimeout(async () => {
+      if (ignore) return;
+      setSuggestionsLoading(true);
+      setSuggestionsOpen(true);
+      try {
+        const response = await api.get("/api/admin/registrations/suggestions", {
+          params: { search: query },
+        });
+        if (!ignore) setSuggestions(response.data.suggestions || []);
+      } catch (e) {
+        if (e?.response?.status === 401) {
+          onSessionExpired();
+          return;
+        }
+        if (!ignore) setSuggestions([]);
+      } finally {
+        if (!ignore) setSuggestionsLoading(false);
+      }
+    }, 180);
+
+    return () => {
+      ignore = true;
+      clearTimeout(timer);
+    };
+  }, [api, search, onSessionExpired]);
+  useEffect(() => {
+    const closeSuggestions = (event) => {
+      if (!event.target.closest(".dashboard-search")) setSuggestionsOpen(false);
+    };
+    document.addEventListener("mousedown", closeSuggestions);
+    return () => document.removeEventListener("mousedown", closeSuggestions);
+  }, []);
   useEffect(() => {
     if (!selected) return undefined;
     const closeOnEscape = (event) => {
@@ -108,9 +148,82 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
               onChange={(e) => {
                 setPage(1);
                 setSearch(e.target.value);
+                if (!e.target.value.trim()) {
+                  setSuggestions([]);
+                  setSuggestionsOpen(false);
+                  setSuggestionsLoading(false);
+                }
               }}
+              onFocus={() => search.trim() && setSuggestionsOpen(true)}
+              aria-label="Search registered players by name or phone number"
+              aria-autocomplete="list"
+              aria-controls="player-search-suggestions"
+              aria-expanded={suggestionsOpen}
+              autoComplete="off"
               placeholder="Search name or phone..."
             />
+            {suggestionsOpen && (
+              <div
+                id="player-search-suggestions"
+                className="player-search-suggestions"
+                role="listbox"
+                aria-label="Matching registered players"
+              >
+                {suggestionsLoading ? (
+                  <div className="player-search-suggestion-status" role="status">
+                    Searching players...
+                  </div>
+                ) : suggestions.length ? (
+                  suggestions.map((suggestion) => (
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected="false"
+                      key={suggestion._id}
+                      className="player-search-suggestion"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={async () => {
+                        setSuggestionsOpen(false);
+                        try {
+                          const response = await api.get(
+                            `/api/admin/registrations/${suggestion._id}`,
+                          );
+                          setSelected(response.data.registration);
+                        } catch (e) {
+                          if (e?.response?.status === 401) {
+                            onSessionExpired();
+                            return;
+                          }
+                          setError(getApiErrorMessage(e, "Unable to load player details."));
+                        }
+                      }}
+                    >
+                      {suggestion.passportPhoto?.dataUrl ? (
+                        <img
+                          src={suggestion.passportPhoto.dataUrl}
+                          alt=""
+                          className="player-search-avatar"
+                        />
+                      ) : (
+                        <span className="player-search-avatar player-search-avatar-fallback" aria-hidden="true">
+                          {suggestion.fullName?.charAt(0)?.toUpperCase() || "P"}
+                        </span>
+                      )}
+                      <span className="player-search-suggestion-copy">
+                        <strong>{suggestion.fullName}</strong>
+                        <small>
+                          {suggestion.mobileNumber} · {suggestion.playingRole}
+                        </small>
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <div className="player-search-suggestion-status">
+                    No matching players found
+                  </div>
+                )}
+              </div>
+            )}
           </label>
         </div>
         {error && (
