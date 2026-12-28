@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import AdminDashboard from "./admin-dasbord.jsx";
+import AdminDashboard from "../Dashboard-Page/admin-dasbord.jsx";
 import AdminSetup from "./AdminSetup.jsx";
-import { api, getApiErrorMessage } from "../api.js";
+import { api, getApiErrorMessage } from "../../api.js";
 import "./Admin.css";
 
 function Admin() {

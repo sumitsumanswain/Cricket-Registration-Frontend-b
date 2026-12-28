@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getApiErrorMessage } from "../api.js";
+import { getApiErrorMessage } from "../../api.js";
 import "./admin-dashbord.css";
 
 function AdminDashboard({ api, onLogout, onSessionExpired }) {

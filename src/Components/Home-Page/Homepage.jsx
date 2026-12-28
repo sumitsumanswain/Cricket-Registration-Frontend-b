@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, getApiErrorMessage } from "../api.js";
+import { api, getApiErrorMessage } from "../../api.js";
 import TermsConsentSection from "./TermsConsentSection.jsx";
 import "./Homepage.css";
 

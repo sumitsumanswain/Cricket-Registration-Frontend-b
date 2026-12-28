@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getApiErrorMessage } from "../api.js";
+import { getApiErrorMessage } from "../../api.js";
 
 function ChangePassword({ api, email, onLogout }) {
   const [form, setForm] = useState({
