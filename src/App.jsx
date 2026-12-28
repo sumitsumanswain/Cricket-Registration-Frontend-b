@@ -1,12 +1,12 @@
 import { lazy, Suspense } from 'react';
-import HomePage from './Components/Homepage.jsx';
-import Header from './Components/Header.jsx';
-import Footer from './Components/Footer.jsx';
-import AnnouncementPopup from './Components/AnnouncementPopup.jsx';
+import HomePage from './Components/Home-Page/Homepage.jsx';
+import Header from './Components/Header/Header.jsx';
+import Footer from './Components/Footer/Footer.jsx';
+import AnnouncementPopup from './Components/Home-Page/AnnouncementPopup.jsx';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import './App.css';
 
-const Admin = lazy(() => import('./Components/Admin.jsx'));
+const Admin = lazy(() => import('./Components/Admin-Page/Admin.jsx'));
 
 function AdminLoadingFallback() {
   return (
