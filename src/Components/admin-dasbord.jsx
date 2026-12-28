@@ -310,7 +310,7 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
             <table className="dashboard-table">
               <thead>
                 <tr>
-                  <th>Registration No.</th>
+                  <th>REG NO.</th>
                   <th>Photo</th>
                   <th>Name</th>
                   <th>Phone</th>
@@ -337,7 +337,7 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
                       }}
                     >
                       <td>
-                        <strong>REGISTRATION NO: {formatRegistrationNumber(record.registrationNumber)}</strong>
+                        <strong>{formatRegistrationNumber(record.registrationNumber)}</strong>
                       </td>
                       <td>
                         {record.passportPhoto?.dataUrl ? (
