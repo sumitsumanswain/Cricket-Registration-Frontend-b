@@ -12,16 +12,17 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ pages: 1 });
   const [selected, setSelected] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [editForm, setEditForm] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const formatRegistrationNumber = (number) => {
     const value = String(number ?? "").trim();
     if (!value) return "—";
-    if (/^\d{2,}$/.test(value)) return value;
-    const numericValue = Number.parseInt(value, 10);
-    return Number.isInteger(numericValue)
-      ? String(numericValue).padStart(2, "0")
-      : "—";
+    const match = /^REG-(\d+)$/i.exec(value) || /^(\d+)$/i.exec(value);
+    if (!match) return "—";
+    return `REG-${String(Number.parseInt(match[1], 10)).padStart(4, "0")}`;
   };
   const load = useCallback(async () => {
     const startedAt = performance.now();
@@ -93,7 +94,11 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
   useEffect(() => {
     if (!selected) return undefined;
     const closeOnEscape = (event) => {
-      if (event.key === "Escape") setSelected(null);
+      if (event.key === "Escape") {
+        setSelected(null);
+        setEditing(false);
+        setEditForm(null);
+      }
     };
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -107,7 +112,11 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
     if (!window.confirm("Delete this registration record permanently?")) return;
     try {
       await api.delete(`/api/admin/registrations/${id}`);
-      if (selected?._id === id) setSelected(null);
+      if (selected?._id === id) {
+        setSelected(null);
+        setEditing(false);
+        setEditForm(null);
+      }
       load();
     } catch (e) {
       if (e?.response?.status === 401) {
@@ -115,6 +124,47 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
         return;
       }
       setError(getApiErrorMessage(e, "Unable to delete this registration."));
+    }
+  };
+  const beginEdit = (record) => {
+    setEditForm({
+      fullName: record.fullName || "",
+      mobileNumber: record.mobileNumber || "",
+      dateOfBirth: record.dateOfBirth || "",
+      village: record.village || "",
+      playingRole: record.playingRole || "batting",
+      jerseySize: record.jerseySize || "m",
+      battingStyle: record.battingStyle || "",
+      bowlingStyle: record.bowlingStyle || "",
+      registrationStatus: record.registrationStatus || "PENDING",
+    });
+    setEditing(true);
+  };
+  const updateEditField = (field, value) => {
+    setEditForm((current) => ({ ...current, [field]: value }));
+  };
+  const saveEdit = async () => {
+    if (!selected || !editForm) return;
+    setSaving(true);
+    setError("");
+    try {
+      const response = await api.put(
+        `/api/admin/registrations/${selected._id}`,
+        editForm,
+      );
+      const updated = response.data.registration;
+      setSelected(updated);
+      setEditing(false);
+      setEditForm(null);
+      await load();
+    } catch (e) {
+      if (e?.response?.status === 401) {
+        onSessionExpired();
+        return;
+      }
+      setError(getApiErrorMessage(e, "Unable to update player details."));
+    } finally {
+      setSaving(false);
     }
   };
   return (
@@ -155,12 +205,12 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
                 }
               }}
               onFocus={() => search.trim() && setSuggestionsOpen(true)}
-              aria-label="Search registered players by name or phone number"
+              aria-label="Search registered players by registration number, name, or phone number"
               aria-autocomplete="list"
               aria-controls="player-search-suggestions"
               aria-expanded={suggestionsOpen}
               autoComplete="off"
-              placeholder="Search name or phone..."
+              placeholder="Search REG number, name or phone..."
             />
             {suggestionsOpen && (
               <div
@@ -212,7 +262,7 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
                       <span className="player-search-suggestion-copy">
                         <strong>{suggestion.fullName}</strong>
                         <small>
-                          {suggestion.mobileNumber} · {suggestion.playingRole}
+                          {formatRegistrationNumber(suggestion.registrationNumber)} · {suggestion.mobileNumber} · {suggestion.playingRole}
                         </small>
                       </span>
                     </button>
@@ -310,10 +360,11 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
                           className="dashboard-delete"
                           onClick={(event) => {
                             event.stopPropagation();
-                            remove(record._id);
+                            setSelected(record);
+                            beginEdit(record);
                           }}
                         >
-                          Delete
+                          Edit
                         </button>
                       </td>
                     </tr>
@@ -347,7 +398,11 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
             className="details-modal-backdrop"
             role="presentation"
             onMouseDown={(event) => {
-              if (event.target === event.currentTarget) setSelected(null);
+              if (event.target === event.currentTarget) {
+                setSelected(null);
+                setEditing(false);
+                setEditForm(null);
+              }
             }}
           >
             <section
@@ -358,10 +413,21 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
             >
               <div className="details-actions details-actions-top">
                 <button
+                  className="details-edit"
+                  type="button"
+                  onClick={() => editing ? setEditing(false) : beginEdit(selected)}
+                >
+                  {editing ? "Cancel edit" : "Edit"}
+                </button>
+                <button
                   className="dashboard-close"
                   type="button"
                   aria-label="Close player details"
-                  onClick={() => setSelected(null)}
+                  onClick={() => {
+                    setSelected(null);
+                    setEditing(false);
+                    setEditForm(null);
+                  }}
                 >
                   ×
                 </button>
@@ -376,11 +442,42 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
                     />
                   </div>
                 )}
+                {editing && editForm ? (
+                  <div className="details-edit-form">
+                    <h2 id="player-details-title">Edit {selected.fullName}</h2>
+                    <div className="details-form-grid">
+                      <label>Full name<input value={editForm.fullName} onChange={(e) => updateEditField("fullName", e.target.value)} /></label>
+                      <label>Mobile number<input value={editForm.mobileNumber} maxLength={10} onChange={(e) => updateEditField("mobileNumber", e.target.value.replace(/\D/g, ""))} /></label>
+                      <label>Date of birth<input type="date" value={editForm.dateOfBirth} onChange={(e) => updateEditField("dateOfBirth", e.target.value)} /></label>
+                      <label>Village<input value={editForm.village} onChange={(e) => updateEditField("village", e.target.value)} /></label>
+                      <label>Playing role
+                        <select value={editForm.playingRole} onChange={(e) => updateEditField("playingRole", e.target.value)}>
+                          <option value="batting">Batting</option>
+                          <option value="bowling">Bowling</option>
+                          <option value="all-rounder">All-rounder</option>
+                        </select>
+                      </label>
+                      <label>Jersey size
+                        <select value={editForm.jerseySize} onChange={(e) => updateEditField("jerseySize", e.target.value)}>
+                          {["s", "m", "l", "xl", "xxl"].map((size) => <option key={size} value={size}>{size.toUpperCase()}</option>)}
+                        </select>
+                      </label>
+                      <label>Batting style<input value={editForm.battingStyle} onChange={(e) => updateEditField("battingStyle", e.target.value)} /></label>
+                      <label>Bowling style<input value={editForm.bowlingStyle} onChange={(e) => updateEditField("bowlingStyle", e.target.value)} /></label>
+                      <label>Registration status
+                        <select value={editForm.registrationStatus} onChange={(e) => updateEditField("registrationStatus", e.target.value)}>
+                          <option value="PENDING">PENDING</option>
+                          <option value="CONFIRMED">CONFIRMED</option>
+                        </select>
+                      </label>
+                    </div>
+                  </div>
+                ) : (
                 <div>
                   <h2 id="player-details-title">{selected.fullName}</h2>
                   <p>
                     <strong>Registration number:</strong>{" "}
-                    REGISTRATION NO: {formatRegistrationNumber(selected.registrationNumber)}
+                    {formatRegistrationNumber(selected.registrationNumber)}
                   </p>
                   <p>
                     <strong>Mobile number:</strong> {selected.mobileNumber}
@@ -411,8 +508,19 @@ function AdminDashboard({ api, onLogout, onSessionExpired }) {
                     {new Date(selected.createdAt).toLocaleString()}
                   </p>
                 </div>
+                )}
               </div>
               <div className="details-actions details-actions-bottom">
+                {editing && (
+                  <button
+                    className="details-save"
+                    type="button"
+                    disabled={saving}
+                    onClick={saveEdit}
+                  >
+                    {saving ? "Saving..." : "Save changes"}
+                  </button>
+                )}
                 <button
                   className="details-delete"
                   type="button"

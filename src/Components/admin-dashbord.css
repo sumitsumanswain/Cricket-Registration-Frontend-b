@@ -150,6 +150,57 @@
 .details-photo { width: 180px; height: 180px; border: 2px solid #42d9ff; border-radius: 10px; object-fit: cover; }
 .details-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; min-height: 38px; }
 .details-actions-bottom { margin-top: 18px; }
+.details-actions-top {
+  justify-content: flex-end;
+  gap: 10px;
+}
+.details-edit,
+.details-save {
+  padding: 8px 14px;
+  border: 1px solid #42d9ff;
+  border-radius: 6px;
+  background: transparent;
+  color: #42d9ff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.details-save:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.details-edit-form {
+  width: 100%;
+  max-width: 620px;
+}
+.details-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.details-form-grid label {
+  display: grid;
+  gap: 6px;
+  color: #b7c0ca;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.details-form-grid input,
+.details-form-grid select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #48525d;
+  border-radius: 6px;
+  background: #101317;
+  color: #f4f6f8;
+  font: inherit;
+}
+.details-form-grid input:focus,
+.details-form-grid select:focus {
+  border-color: #42d9ff;
+  outline: 1px solid #42d9ff;
+}
 .details-delete { padding: 8px 14px; border: 1px solid #ff9aaa; border-radius: 6px; background: transparent; color: #ff9aaa; font: inherit; font-weight: 700; cursor: pointer; }
 .details-delete:hover { border-color: #42d9ff; color: #42d9ff; }
 .dashboard-close { border: 0; background: transparent; color: #42d9ff; font-size: 1.8rem; line-height: 1; cursor: pointer; }
@@ -356,6 +407,48 @@
 @keyframes player-progress-slide {
   0% { transform: translateX(-120%); }
   100% { transform: translateX(340%); }
+}
+
+@media (max-width: 760px) {
+  .admin-dashboard-page {
+    padding: 16px 8px;
+  }
+  .admin-dashboard-card {
+    padding: 16px 12px;
+  }
+  .dashboard-topbar {
+    align-items: flex-start;
+  }
+  .dashboard-topbar h1 {
+    font-size: 1.35rem;
+  }
+  .dashboard-tools {
+    display: grid;
+  }
+  .registration-count {
+    min-width: 0;
+  }
+  .dashboard-search {
+    width: 100%;
+    max-width: none;
+  }
+  .details-panel {
+    height: calc(100vh - 16px);
+    padding: 14px;
+  }
+  .details-photo {
+    width: 140px;
+    height: 140px;
+  }
+  .details-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .details-actions {
+    flex-wrap: wrap;
+  }
+  .dashboard-pagination {
+    justify-content: space-between;
+  }
 }
 
 @keyframes player-state-fade-in {
